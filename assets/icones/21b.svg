@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg21b" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold21b" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh21b" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg21b)" stroke="url(#gold21b)" stroke-width="5" filter="url(#sh21b)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#99F6E4" stroke-opacity=".5" stroke-width="2.5"/>
+  <path d="M64 42.5Q73.98 42.5 79.67 47.34Q85.35 52.18 85.35 60.6Q85.35 67.04 82.16 71.55Q78.97 76.06 72.54 78.97Q75.97 78.64 77.89 78.64H86.19V85.5H66.01V76.21Q71.46 73.62 73.89 70.15Q76.33 66.68 76.33 62.23Q76.33 56.12 73.08 52.8Q69.83 49.48 63.94 49.48Q58.08 49.48 54.8 52.78Q51.52 56.09 51.52 62.23Q51.52 66.68 53.97 70.15Q56.42 73.62 61.87 76.21V85.5H41.81V78.64H50.05Q52.06 78.64 55.37 78.97Q48.87 76.03 45.76 71.5Q42.65 66.98 42.65 60.57Q42.65 52.12 48.33 47.31Q54.02 42.5 64 42.5Z" fill="url(#gold21b)" filter="url(#sh21b)"/>
+</svg>

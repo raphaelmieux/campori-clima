@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg18" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold18" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh18" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg18)" stroke="url(#gold18)" stroke-width="5" filter="url(#sh18)"/>
+  <g filter="url(#sh18)">
+    <path d="M40 31H88L81 88H47Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="38" y="23" width="52" height="9" rx="3" fill="url(#gold18)"/>
+    <rect x="48" y="88" width="32" height="15" rx="4" fill="url(#gold18)"/>
+  </g>
+  <path d="M45.5 38H82.5L77.5 80H50.5Z" fill="#0E5A4F" stroke="#0E5A4F" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="64" cy="59" r="8" fill="url(#gold18)"/>
+  <path d="M76.8 59L80 59M73.05 68.05L75.31 70.31M64 71.8L64 75M54.95 68.05L52.69 70.31M51.2 59L48 59M54.95 49.95L52.69 47.69M64 46.2L64 43M73.05 49.95L75.31 47.69" fill="none" stroke="url(#gold18)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

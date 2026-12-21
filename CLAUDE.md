@@ -14,6 +14,7 @@ Este é um site estático: o guia do clima do VI Campori de Desbravadores da DSA
 - O checklist é salvo por item (`data-id`) no `localStorage`. Ao mudar itens, mantenha os ids existentes. O botão "Imprimir checklist" precisa caber sempre em uma página.
 - Identidade visual inspirada em camporidsa.org: verde-petróleo `#004b49`/`#001d1f`, dourado `#ffc107`, vermelho `#a61616`, títulos em Fjalla One maiúsculos e corpo em Roboto. Não use o logo oficial sem autorização.
 - O emblema do guia é `assets/logo.svg` (original: escudo verde com borda dourada, nuvem, sol e gotas). Ícones novos devem seguir esse estilo.
+- Ícones em `assets/icones/` (mapa no README). Use `Nm.svg` (mini) abaixo de ~24 px e na impressão. O grupo "Chuva e roupa seca" está sem ícone até chegar o de capa de chuva; não use guarda-chuva, a página recomenda capa em temporal com raios.
 - Funções trigonométricas, se aparecerem, usam a notação internacional (sin, cos, tan).
 - Orientações de saúde são gerais (prevenção e sinais de alerta). Não inclua dosagem de medicamentos.
 

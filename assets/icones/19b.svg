@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg19b" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold19b" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh19b" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg19b)" stroke="url(#gold19b)" stroke-width="5" filter="url(#sh19b)"/>
+  <path d="M101 64L109 64M64 101L64 109M37.84 90.16L32.18 95.82M27 64L19 64M37.84 37.84L32.18 32.18M64 27L64 19M90.16 37.84L95.82 32.18" fill="none" stroke="url(#gold19b)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="29" fill="url(#gold19b)" filter="url(#sh19b)"/>
+  <circle cx="64" cy="64" r="24.5" fill="#B92B22"/>
+  <path d="M54.67 72.5Q51.21 72.5 49.37 70.81Q47.54 69.12 47.54 65.98V55.5H51.04V65.71Q51.04 67.69 51.99 68.72Q52.94 69.75 54.77 69.75Q56.65 69.75 57.66 68.68Q58.67 67.6 58.67 65.59V55.5H62.18V65.8Q62.18 68.99 60.21 70.75Q58.24 72.5 54.67 72.5ZM74.3 72.26H70.75L64.55 55.5H68.21L71.66 66.27Q71.98 67.31 72.54 69.43L72.79 68.41L73.4 66.27L76.84 55.5H80.46Z" fill="#FFFFFF"/>
+  <g>
+    <path d="M101 84L85 111.5H117Z" fill="#0D3435" stroke="#0D3435" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M101 84L85 111.5H117Z" fill="url(#gold19b)" stroke="url(#gold19b)" stroke-width="10.5" stroke-linejoin="round"/>
+    <path d="M101 84L85 111.5H117Z" fill="#B92B22" stroke="#B92B22" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M101 91.5V101" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="101" cy="108" r="2.4" fill="#FFFFFF"/>
+  </g>
+</svg>

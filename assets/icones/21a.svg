@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg21a" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold21a" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh21a" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg21a)" stroke="url(#gold21a)" stroke-width="5" filter="url(#sh21a)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#99F6E4" stroke-opacity=".5" stroke-width="2.5"/>
+  <path d="M76.05 84 72.24 73.01H55.85L52.04 84H43.03L58.72 41H69.34L84.97 84ZM64.03 47.62 63.85 48.29Q63.54 49.39 63.11 50.8Q62.69 52.2 57.87 66.24H70.23L65.98 53.88L64.67 49.73Z" fill="#FFFFFF" filter="url(#sh21a)"/>
+</svg>

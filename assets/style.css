@@ -94,9 +94,11 @@ h3 { font-size: 1.15rem; margin: 0 0 .4rem; }
 .chips-al { display: flex; flex-wrap: wrap; gap: .4rem; }
 .achip { display: inline-block; border-radius: 999px; padding: .2rem .7rem; font-size: .82rem; background: #fdecec; color: var(--red-900); border: 1px solid rgba(166,22,22,.3); }
 .achip b { font-weight: 500; }
+.achip-ic { width: 20px; height: 20px; vertical-align: -5px; margin: -2px .3rem -2px -.25rem; }
 .achip.uv { background: #f3ebf8; color: #5a2a78; border-color: rgba(123,63,160,.35); }
 .achip.chuva { background: #e5f3f1; color: var(--teal-800); border-color: rgba(8,125,114,.35); }
-#alerta-dicas p { margin: 0 0 .4rem; font-size: .9rem; }
+#alerta-dicas p { margin: 0 0 .55rem; font-size: .9rem; display: flex; align-items: center; gap: .7rem; }
+.dica-ic { width: 40px; height: 40px; flex: none; }
 #alerta-dicas b { color: var(--red); font-weight: 500; }
 .alerta-corpo small { display: block; color: var(--ink-2); font-size: .78rem; margin-top: .5rem; }
 .ed-alerta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; background: #fdecec; border-left: 6px solid var(--red); border-radius: 10px; padding: .7rem 1rem; margin: -.4rem 0 1.2rem; }
@@ -120,7 +122,9 @@ td.over { color: var(--red); font-weight: 700; background: #fdecec; }
 /* abas */
 .tabs { position: sticky; top: 0; z-index: 5; background: rgba(246,244,238,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
 .tabs .wrap { display: flex; gap: .5rem; padding: .7rem 0; overflow-x: auto; }
-.tab { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: .55rem 1.1rem; border-radius: 999px; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; white-space: nowrap; }
+.tab { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: .4rem 1.1rem .4rem .45rem; border-radius: 999px; display: flex; align-items: center; gap: .55rem; line-height: 1.15; white-space: nowrap; }
+.tab > span { display: flex; flex-direction: column; align-items: flex-start; }
+.tab-ic { width: 34px; height: 34px; flex: none; }
 .tab strong { font-family: var(--f-title); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 1.05rem; }
 .tab small { color: var(--ink-2); font-size: .75rem; }
 .tab[aria-selected="true"] { background: var(--teal-700); border-color: var(--teal-700); color: #fff; }
@@ -135,7 +139,8 @@ section.alt { background: #fff; border-block: 1px solid var(--line); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .9rem; margin-bottom: 1.2rem; }
 .kpi { position: relative; overflow: hidden; padding-left: 1.4rem; }
 .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--kc, var(--gold)); }
-.kpi .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.kpi-ic { position: absolute; top: .75rem; right: .75rem; width: 42px; height: 42px; }
+.kpi .lbl { padding-right: 46px; min-height: 2.1em; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 .kpi .big { font-family: var(--f-title); font-size: 2.3rem; line-height: 1.1; color: var(--teal-900); font-variant-numeric: tabular-nums; }
 .kpi .big small { font-size: 1.1rem; color: var(--ink-2); }
 .kpi .note { font-size: .78rem; color: var(--ink-2); }
@@ -164,8 +169,8 @@ section.alt { background: #fff; border-block: 1px solid var(--line); }
 /* segurança */
 .safety { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .9rem; }
 .risk { border-top: 5px solid var(--rc); display: flex; flex-direction: column; }
-.risk .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--rc); color: #fff; margin-bottom: .7rem; }
-.risk .ic svg { width: 24px; height: 24px; }
+.risk .ic { width: 58px; height: 58px; margin-bottom: .6rem; }
+.risk .ic img { width: 100%; height: 100%; display: block; }
 .risk .why { color: var(--ink-2); font-size: .85rem; margin: 0 0 .6rem; }
 .risk ul { margin: 0; padding-left: 1.1rem; }
 .risk li { margin-bottom: .3rem; }
@@ -178,12 +183,13 @@ section.alt { background: #fff; border-block: 1px solid var(--line); }
 .checklist .sub { color: rgba(255,255,255,.8); }
 .ck-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1.1rem 2rem; }
 .ck-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
-.ck-grupo legend { padding: 0; margin-bottom: .45rem; font-family: var(--f-title); text-transform: uppercase; letter-spacing: .06em; font-size: .95rem; color: var(--gold); }
+.ck-grupo legend { display: flex; align-items: center; gap: .5rem; min-height: 32px; padding: 0; margin-bottom: .45rem; font-family: var(--f-title); text-transform: uppercase; letter-spacing: .06em; font-size: .95rem; color: var(--gold); }
 .checklist ul { list-style: none; padding: 0; margin: 0; }
 .checklist li { margin-bottom: .45rem; }
 .checklist label { display: flex; gap: .55rem; cursor: pointer; }
 .checklist input { accent-color: var(--gold); width: 18px; height: 18px; margin-top: .15rem; flex: none; }
 .checklist .box { display: none; }
+.ck-ic { width: 32px; height: 32px; flex: none; }
 #ck-cont { color: var(--gold); font-weight: 500; }
 .so-impressao { display: none; }
 .ck-cab { display: block; }
@@ -191,6 +197,8 @@ section.alt { background: #fff; border-block: 1px solid var(--line); }
 .btn { font: inherit; cursor: pointer; border: 0; border-radius: 999px; padding: .55rem 1.1rem; background: var(--gold); color: var(--teal-900); font-weight: 500; }
 .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
 
+h2.com-ic { display: flex; align-items: center; gap: .65rem; }
+.h2-ic { width: 46px; height: 46px; flex: none; }
 .emerg { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .9rem; }
 .emerg .card { text-align: center; }
 .emerg b { display: block; font-family: var(--f-title); font-size: 2.6rem; color: var(--red); line-height: 1; }
@@ -232,7 +240,8 @@ footer .foot-logo { position: absolute; left: 0; top: .2rem; width: 46px; height
   .ck-meta { margin: 0; font-size: 11pt; color: #333; }
   .ck-grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 10mm; }
   .ck-grupo { break-inside: avoid; page-break-inside: avoid; }
-  .ck-grupo legend { color: #000; font-size: 13.5pt; border-bottom: 1.2px solid #000; width: 100%; padding-bottom: 1mm; margin-bottom: 3mm; }
+  .ck-ic { width: 7mm; height: 7mm; }
+  .ck-grupo legend { gap: 2.2mm; min-height: 0; color: #000; font-size: 13.5pt; border-bottom: 1.2px solid #000; width: 100%; padding-bottom: 1mm; margin-bottom: 3mm; }
   .checklist li { margin-bottom: 3mm; font-size: 12.5pt; line-height: 1.3; }
   .checklist label { gap: 3mm; align-items: flex-start; }
   .checklist input { display: none; }
@@ -258,6 +267,7 @@ footer .foot-logo { position: absolute; left: 0; top: .2rem; width: 46px; height
   .ck-cab { margin-bottom: 3.5mm; gap: 0 4mm; } .ck-logo { width: 13mm; }
   .ck-grupos { gap: 3.5mm 6mm; }
   .ck-grupo legend { font-size: 10.5pt; margin-bottom: 1.5mm; }
+  .ck-ic { width: 5mm; height: 5mm; }
   .checklist li { font-size: 9.5pt; margin-bottom: 1.2mm; }
   .checklist label { gap: 2mm; }
   .checklist .box { width: 3.8mm; height: 3.8mm; font-size: 8pt; }
@@ -265,7 +275,7 @@ footer .foot-logo { position: absolute; left: 0; top: .2rem; width: 46px; height
 }
 .kpi .big { white-space: nowrap; }
 a.tab { text-decoration: none; }
-@media (max-width: 480px) { .kpi .big { font-size: 1.85rem; } .kpis { grid-template-columns: 1fr 1fr; } .hero h1 { max-width: none; } }
+@media (max-width: 480px) { .kpi-ic { width: 32px; height: 32px; top: .6rem; right: .6rem; } .kpi .lbl { padding-right: 34px; } .kpi .big { font-size: 1.85rem; } .kpis { grid-template-columns: 1fr 1fr; } .hero h1 { max-width: none; } }
 /* folhas muito pequenas (A6, cartão): ainda mais compacto */
 @media print and (max-height: 165mm) {
   .checklist { padding: 3mm 4mm; border-width: 1px; }
@@ -274,7 +284,8 @@ a.tab { text-decoration: none; }
   .ck-meta { font-size: 7pt; }
   .ck-cab { margin-bottom: 2mm; gap: 0 2.5mm; } .ck-logo { width: 8mm; }
   .ck-grupos { gap: 2mm 4mm; }
-  .ck-grupo legend { font-size: 8.5pt; margin-bottom: 1mm; }
+  .ck-grupo legend { font-size: 8.5pt; margin-bottom: 1mm; gap: 1.2mm; }
+  .ck-ic { width: 3.6mm; height: 3.6mm; }
   .checklist li { font-size: 7.5pt; margin-bottom: .6mm; line-height: 1.2; }
   .checklist label { gap: 1.5mm; }
   .checklist .box { width: 3mm; height: 3mm; font-size: 6.5pt; border-width: 1px; }

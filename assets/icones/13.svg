@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg13" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold13" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh13" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+    <clipPath id="abd13"><ellipse cx="0" cy="15" rx="8" ry="19"/></clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg13)" stroke="url(#gold13)" stroke-width="5" filter="url(#sh13)"/>
+  <g transform="translate(64 66) rotate(-18)">
+    <path d="M-5 -16L-17 -25L-19 -38M5 -16L17 -25L19 -38M-6 -3L-25 6L-33 21M6 -3L25 6L33 21M-4 3L-15 18L-18 38M4 3L15 18L18 38" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="-21" cy="-9" rx="18" ry="6.5" transform="rotate(-8 -21 -9)" fill="#99F6E4" stroke="#0D3435" stroke-width="2"/>
+    <ellipse cx="21" cy="-9" rx="18" ry="6.5" transform="rotate(8 21 -9)" fill="#99F6E4" stroke="#0D3435" stroke-width="2"/>
+    <path d="M0 -28V-42" fill="none" stroke="url(#gold13)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="15" rx="8" ry="19" fill="#FFFFFF" stroke="#0D3435" stroke-width="2"/>
+    <path d="M-10 6H10M-10 14H10M-10 22H10M-10 30H10" stroke="#0D3435" stroke-width="3.6" clip-path="url(#abd13)"/>
+    <ellipse cx="0" cy="-10" rx="8.5" ry="10.5" fill="#B92B22" stroke="#FFFFFF" stroke-width="2.5"/>
+    <circle cx="0" cy="-24" r="6" fill="#FFFFFF" stroke="#0D3435" stroke-width="2"/>
+    <circle cx="-2.6" cy="-25" r="1.5" fill="#0D3435"/>
+    <circle cx="2.6" cy="-25" r="1.5" fill="#0D3435"/>
+  </g>
+</svg>

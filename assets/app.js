@@ -66,11 +66,11 @@
       .map(([tipo, valor, limite]) => ({ tipo, valor, limite }));
   }
   const ALERTA = {
-    rajada: { chave: 'rajada_kmh', nome: 'Rajadas fortes', valor: (v) => `até ${fmt(v)} km/h`, lim: (l) => `acima de ${fmt(l)} km/h`,
+    rajada: { chave: 'rajada_kmh', icone: '19a', nome: 'Rajadas fortes', valor: (v) => `até ${fmt(v)} km/h`, lim: (l) => `acima de ${fmt(l)} km/h`,
       dica: 'Prenda lonas, varais e sobretetos, recolha objetos soltos e fique longe de árvores e estruturas que podem cair.' },
-    uv: { chave: 'uv', nome: 'UV extremo', valor: (v) => `índice ${fmt(v, 1)}`, lim: (l) => `acima de ${fmt(l)}`,
+    uv: { chave: 'uv', icone: '19b', nome: 'UV extremo', valor: (v) => `índice ${fmt(v, 1)}`, lim: (l) => `acima de ${fmt(l)}`,
       dica: 'Fique na sombra das 10h às 16h, passe protetor solar a cada 2 horas e use chapéu, óculos e manga longa leve.' },
-    chuva: { chave: 'chuva_mm', nome: 'Chuva forte', valor: (v) => `${fmt(v, 1)} mm`, lim: (l) => `acima de ${fmt(l)} mm`,
+    chuva: { chave: 'chuva_mm', icone: '19c', nome: 'Chuva forte', valor: (v) => `${fmt(v, 1)} mm`, lim: (l) => `acima de ${fmt(l)} mm`,
       dica: 'Deixe a barraca em lugar alto, roupas em sacos estanques e a capa de chuva à mão. Ao ouvir trovão, vá para o abrigo.' }
   };
   const temAlerta = (r, tipo) => (r.alertas || []).some((a) => a.tipo === tipo);
@@ -185,10 +185,14 @@
     });
     return [...porData.values()].sort((a, b) => a.data.localeCompare(b.data));
   }
+  // ícones de alerta: assets/icones/19a (rajada), 19b (UV), 19c (chuva); sufixo m = versão mini
+  function icone(nome, cls, px) {
+    return Object.assign(document.createElement('img'), { src: `assets/icones/${nome}.svg`, alt: '', className: cls, width: px, height: px });
+  }
   function chip(a) {
     const s = document.createElement('span'); s.className = 'achip ' + a.tipo;
     const b = document.createElement('b'); b.textContent = ALERTA[a.tipo].nome;
-    s.append(b, ' · ' + ALERTA[a.tipo].valor(a.valor));
+    s.append(icone(ALERTA[a.tipo].icone + 'm', 'achip-ic', 20), b, ' · ' + ALERTA[a.tipo].valor(a.valor));
     return s;
   }
 
@@ -216,7 +220,8 @@
     tipos.forEach((t) => {
       const p = document.createElement('p');
       const b = document.createElement('b'); b.textContent = `${ALERTA[t].nome} (${ALERTA[t].lim(CLIMA.alertas[ALERTA[t].chave])}): `;
-      p.append(b, ALERTA[t].dica); dicas.appendChild(p);
+      const txt = document.createElement('span'); txt.append(b, ALERTA[t].dica);
+      p.append(icone(ALERTA[t].icone, 'dica-ic', 40), txt); dicas.appendChild(p);
     });
   }
 

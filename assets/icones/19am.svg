@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#0D3435" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <mask id="corte19am" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" stroke="none"/>
+      <path d="M49.5 40.5L40 57H59Z" fill="#000" stroke="#000" stroke-width="7.6"/>
+    </mask>
+    <mask id="excl19am" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" stroke="none"/>
+      <path d="M49.5 45.2V50" stroke="#000" stroke-width="2.8"/>
+      <circle cx="49.5" cy="54.6" r="1.6" fill="#000" stroke="none"/>
+    </mask>
+  </defs>
+  <g mask="url(#corte19am)">
+    <circle cx="32" cy="32" r="28"/>
+    <path d="M17 14.5V48.5"/>
+    <path d="M17 16L45 19.5V26.5L17 30Z"/>
+    <path d="M17 16L26.52 17.19V28.81L17 30ZM35.76 18.34L45 19.5V26.5L35.76 27.66Z" fill="#0D3435" stroke="none"/>
+    <path d="M24.5 38.5H40M24.5 45.3H33"/>
+  </g>
+  <path d="M49.5 40.5L40 57H59Z" fill="#0D3435" stroke-width="3.2" mask="url(#excl19am)"/>
+</svg>

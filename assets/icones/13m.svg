@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#0D3435" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <mask id="abd13m" maskUnits="userSpaceOnUse" x="-8" y="0" width="16" height="20"><rect x="-8" width="16" height="20" fill="#fff" stroke="none"/><path d="M-6 6H6M-6 10.4H6M-6 14.8H6" stroke="#000" stroke-width="1.5"/></mask>
+  </defs>
+  <circle cx="32" cy="32" r="28"/>
+  <g transform="translate(32 33) rotate(-18)">
+    <path d="M-2 -7L-8.5 -11.5L-9 -18M2 -7L8.5 -11.5L9 -18M-3 0L-12 5L-15 12.5M3 0L12 5L15 12.5M-2 2L-8.5 10L-10.5 18.5M2 2L8.5 10L10.5 18.5" stroke-width="2.4"/>
+    <ellipse cx="-11" cy="-4" rx="8" ry="2.9" transform="rotate(-8 -11 -4)" fill="#0D3435" stroke="none"/>
+    <ellipse cx="11" cy="-4" rx="8" ry="2.9" transform="rotate(8 11 -4)" fill="#0D3435" stroke="none"/>
+    <path d="M0 -14V-20" stroke-width="2.4"/>
+    <ellipse cx="0" cy="-5" rx="4.2" ry="5.4" fill="#0D3435" stroke="none"/>
+    <circle cx="0" cy="-12" r="3.2" fill="#0D3435" stroke="none"/>
+    <ellipse cx="0" cy="9.5" rx="4" ry="9" fill="#0D3435" stroke="none" mask="url(#abd13m)"/>
+  </g>
+</svg>

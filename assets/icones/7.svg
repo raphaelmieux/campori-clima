@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg7" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold7" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh7" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+    <linearGradient id="agua7" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="98">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#0B857A"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg7)" stroke="url(#gold7)" stroke-width="5" filter="url(#sh7)"/>
+  <path d="M37 46H91L83.9 97.7A5 5 0 0 1 79 102H49A5 5 0 0 1 44.1 97.7Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" filter="url(#sh7)"/>
+  <path d="M44.4 63Q54.2 56 64 63T83.6 63L79.4 94.4A3 3 0 0 1 76.4 97H51.6A3 3 0 0 1 48.6 94.4Z" fill="url(#agua7)"/>
+  <path d="M64 17C64 17 57 25.7 57 32A7 7 0 0 0 71 32C71 25.7 64 17 64 17Z" fill="#99F6E4" filter="url(#sh7)"/>
+  <path d="M54 71L56 87" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

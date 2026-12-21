@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg5" gradientUnits="userSpaceOnUse" x1="24" y1="104" x2="104" y2="24">
+      <stop offset="0" stop-color="#0D3435"/>
+      <stop offset=".52" stop-color="#0E5A4F"/>
+      <stop offset="1" stop-color="#3F6F2B"/>
+    </linearGradient>
+    <linearGradient id="gold5" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="104" y2="104">
+      <stop offset="0" stop-color="#FFE047"/>
+      <stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+    <filter id="sh5" filterUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#071F20" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="57" fill="url(#bg5)" stroke="url(#gold5)" stroke-width="5" filter="url(#sh5)"/>
+  <path d="M33 28V98" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 32L92 39.5V53.5L37 61Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" filter="url(#sh5)"/>
+  <path d="M37 32L48 33.5V59.5L37 61ZM59 35L70 36.5V56.5L59 58ZM81 38L92 39.5V53.5L81 55Z" fill="#B92B22"/>
+  <path d="M46 76H89A6 6 0 1 0 83 70M42 87H77A6 6 0 1 1 71 93M50 98H58" fill="none" stroke="#99F6E4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
