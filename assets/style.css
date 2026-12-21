@@ -36,14 +36,32 @@ h3 { font-size: 1.15rem; margin: 0 0 .4rem; }
 .topbar { background: var(--teal-900); color: #fff; font-size: .82rem; }
 .topbar .wrap { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: .5rem 0; flex-wrap: wrap; }
 .topbar b { color: var(--gold); font-weight: 500; }
+.topbar .marca { display: inline-flex; align-items: center; gap: .5rem; }
+.topbar .marca img { width: 18px; height: auto; flex: none; }
 .hero { position: relative; color: #fff; overflow: hidden;
   background: radial-gradient(circle at 82% 64%, var(--teal-500), var(--teal-700) 58%); }
 .hero::before { content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle at 88% 12%, rgba(255,193,7,.45), rgba(255,193,7,0) 32%),
               radial-gradient(circle at 8% 110%, rgba(166,22,22,.55), rgba(166,22,22,0) 40%); }
-.hero::after { content: ""; position: absolute; right: -6%; top: 50%; width: 520px; height: 520px; translate: 0 -50%; border-radius: 50%;
-  border: 2px dashed rgba(255,255,255,.12); box-shadow: inset 0 0 0 46px rgba(255,255,255,.03); }
-.hero .wrap { position: relative; z-index: 1; padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem); }
+.hero .wrap { position: relative; z-index: 1; padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "texto emblema"; align-items: center; gap: 2rem; }
+.hero-texto { grid-area: texto; min-width: 0; }
+/* emblema do guia, dentro do círculo tracejado que já era a marca do topo */
+.hero-emblema { grid-area: emblema; position: relative; display: grid; place-items: center; width: clamp(200px, 25vw, 310px); margin-right: clamp(0rem, 3vw, 3rem); }
+.hero-emblema::before { content: ""; position: absolute; width: 165%; aspect-ratio: 1; border-radius: 50%;
+  border: 2px dashed rgba(255,255,255,.14); box-shadow: inset 0 0 0 46px rgba(255,255,255,.03); }
+.hero-emblema::after { content: ""; position: absolute; width: 110%; aspect-ratio: 1; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(255,193,7,.22), rgba(255,193,7,0) 65%); }
+.hero-emblema img { position: relative; width: 100%; height: auto; filter: drop-shadow(0 18px 30px rgba(0,20,20,.35)); }
+@media (max-width: 760px) {
+  .hero .wrap { grid-template-columns: 1fr; grid-template-areas: "emblema" "texto"; gap: 1rem; }
+  .hero-emblema { width: 92px; margin: 0; justify-self: start; }
+  .hero-emblema::before { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-emblema img { animation: flutua 6s ease-in-out infinite; }
+  @keyframes flutua { 50% { transform: translateY(-8px); } }
+}
 .hero h1 { font-size: clamp(2.4rem, 7.5vw, 5.2rem); line-height: .98; text-transform: uppercase; margin: .4rem 0 1rem; max-width: 14ch; }
 .hero h1 span { color: var(--gold); }
 .hero p { max-width: 62ch; color: rgba(255,255,255,.88); margin: 0; font-size: 1.05rem; }
@@ -168,6 +186,7 @@ section.alt { background: #fff; border-block: 1px solid var(--line); }
 .checklist .box { display: none; }
 #ck-cont { color: var(--gold); font-weight: 500; }
 .so-impressao { display: none; }
+.ck-cab { display: block; }
 .checklist .acts { margin-top: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; }
 .btn { font: inherit; cursor: pointer; border: 0; border-radius: 999px; padding: .55rem 1.1rem; background: var(--gold); color: var(--teal-900); font-weight: 500; }
 .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.4); }
@@ -187,6 +206,8 @@ td { font-variant-numeric: tabular-nums; }
 details > summary { cursor: pointer; font-family: var(--f-title); text-transform: uppercase; letter-spacing: .04em; font-size: 1.1rem; color: var(--teal-800); }
 footer { background: var(--teal-900); color: rgba(255,255,255,.75); font-size: .85rem; padding: 2rem 0; margin-top: 2rem; }
 footer b { color: var(--gold); font-weight: 500; }
+footer .wrap { position: relative; padding-left: 64px; min-height: 64px; }
+footer .foot-logo { position: absolute; left: 0; top: .2rem; width: 46px; height: auto; }
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -199,14 +220,16 @@ footer b { color: var(--gold); font-weight: 500; }
   section.ed[hidden] { display: block !important; }
   .hero, .alerta-ic, .ed-alerta, td.over { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .card, .alerta-box { box-shadow: none; }
-  .fade { animation: none !important; }
+  .fade, .hero-emblema img { animation: none !important; }
 
   /* checklist no papel: preto no branco, com quadradinhos desenhados e as marcações atuais */
   .so-impressao { display: block; }
   .checklist { background: #fff !important; color: #000; border: 1.5px solid #000; border-radius: 8px; padding: 8mm 9mm; break-inside: avoid; page-break-inside: avoid; }
   .checklist h2 { color: #000; font-size: 24pt; margin: 0 0 1.5mm; }
+  .ck-cab { display: grid; grid-template-columns: auto 1fr; gap: 0 6mm; align-items: center; margin-bottom: 7mm; }
+  .ck-logo { width: 19mm; height: auto; }
   .ck-evento { margin: 0 0 2mm; font-size: 10pt; letter-spacing: .02em; color: #333; }
-  .ck-meta { margin: 0 0 7mm; font-size: 11pt; color: #333; }
+  .ck-meta { margin: 0; font-size: 11pt; color: #333; }
   .ck-grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 10mm; }
   .ck-grupo { break-inside: avoid; page-break-inside: avoid; }
   .ck-grupo legend { color: #000; font-size: 13.5pt; border-bottom: 1.2px solid #000; width: 100%; padding-bottom: 1mm; margin-bottom: 3mm; }
@@ -231,7 +254,8 @@ footer b { color: var(--gold); font-weight: 500; }
   .checklist { padding: 5mm 6mm; }
   .checklist h2 { font-size: 16pt; }
   .ck-evento, .ck-rodape { font-size: 8pt; }
-  .ck-meta { font-size: 9pt; margin-bottom: 3.5mm; }
+  .ck-meta { font-size: 9pt; }
+  .ck-cab { margin-bottom: 3.5mm; gap: 0 4mm; } .ck-logo { width: 13mm; }
   .ck-grupos { gap: 3.5mm 6mm; }
   .ck-grupo legend { font-size: 10.5pt; margin-bottom: 1.5mm; }
   .checklist li { font-size: 9.5pt; margin-bottom: 1.2mm; }
@@ -247,7 +271,8 @@ a.tab { text-decoration: none; }
   .checklist { padding: 3mm 4mm; border-width: 1px; }
   .checklist h2 { font-size: 12pt; margin-bottom: .5mm; }
   .ck-evento, .ck-rodape { font-size: 6.5pt; margin-bottom: 1mm; }
-  .ck-meta { font-size: 7pt; margin-bottom: 2mm; }
+  .ck-meta { font-size: 7pt; }
+  .ck-cab { margin-bottom: 2mm; gap: 0 2.5mm; } .ck-logo { width: 8mm; }
   .ck-grupos { gap: 2mm 4mm; }
   .ck-grupo legend { font-size: 8.5pt; margin-bottom: 1mm; }
   .checklist li { font-size: 7.5pt; margin-bottom: .6mm; line-height: 1.2; }

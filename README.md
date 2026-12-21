@@ -20,6 +20,7 @@ O botão **Imprimir checklist** imprime só o checklist, com as marcações feit
 ```
 index.html                 página
 assets/style.css           visual (identidade inspirada no site do Campori)
+assets/logo.svg            emblema original do guia (topo, favicon, rodapé e checklist impresso)
 assets/app.js              dados + gráficos (d3 via CDN)
 data/climatologia.json     normais, edições, estimativa-base, escala de vento, cenários
 data/previsao.json         gerado pela rotina (não editar à mão)
@@ -55,6 +56,7 @@ python -m http.server 8000                      # abra http://localhost:8000
 
 - **Domínio próprio**, se a organização do clube quiser (GitHub Pages aceita domínio personalizado em Settings → Pages → Custom domain).
 - **Logo oficial** só com autorização da organização do Campori.
+- **Conjunto de ícones** no mesmo estilo do emblema (`assets/logo.svg`) para indicadores, cartões de risco, grupos do checklist e alertas.
 
 ## Avisos
 

@@ -13,6 +13,7 @@ Este é um site estático: o guia do clima do VI Campori de Desbravadores da DSA
 - O alerta de tempo severo segue a mesma regra: `calcular_alertas` no script e `alertasDe` no JS, com limites em `data/climatologia.json → alertas`. Só a previsão de modelo dispara alerta.
 - O checklist é salvo por item (`data-id`) no `localStorage`. Ao mudar itens, mantenha os ids existentes. O botão "Imprimir checklist" precisa caber sempre em uma página.
 - Identidade visual inspirada em camporidsa.org: verde-petróleo `#004b49`/`#001d1f`, dourado `#ffc107`, vermelho `#a61616`, títulos em Fjalla One maiúsculos e corpo em Roboto. Não use o logo oficial sem autorização.
+- O emblema do guia é `assets/logo.svg` (original: escudo verde com borda dourada, nuvem, sol e gotas). Ícones novos devem seguir esse estilo.
 - Funções trigonométricas, se aparecerem, usam a notação internacional (sin, cos, tan).
 - Orientações de saúde são gerais (prevenção e sinais de alerta). Não inclua dosagem de medicamentos.
 

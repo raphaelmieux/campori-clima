@@ -6,6 +6,7 @@
 <title>Guia do Clima · VI Campori DSA 2027 · Parque do Peão, Barretos</title>
 <meta name="description" content="Previsão e estimativa de temperatura, chuva, umidade, vento e índice UV para as edições Alpha e Ômega do VI Campori de Desbravadores da DSA, com o que levar para se proteger.">
 <meta name="theme-color" content="#004b49">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <meta property="og:title" content="Guia do Clima · VI Campori DSA 2027">
 <meta property="og:description" content="Calor, chuva, vento e UV no Parque do Peão (Barretos) nas edições Alpha e Ômega, atualizado todo dia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,12 +17,14 @@
 <body>
 
 <div class="topbar"><div class="wrap">
-  <span><b>Guia não oficial</b> · feito por desbravadores, para desbravadores</span>
+  <span class="marca"><img src="assets/logo.svg" alt="" width="18" height="22"><span><b>Guia não oficial</b> · feito por desbravadores, para desbravadores</span></span>
   <span id="atualizado">Carregando dados…</span>
 </div></div>
 
 <header class="hero">
   <div class="wrap">
+    <div class="hero-emblema" aria-hidden="true"><img src="assets/logo.svg" alt="" width="400" height="488"></div>
+    <div class="hero-texto">
     <span class="eyebrow">VI Campori de Desbravadores da DSA · Sempre Desbravador</span>
     <h1>Guia do clima <span>e da proteção</span></h1>
     <p>Calor, chuva, umidade, vento e radiação UV no Parque do Peão, em Barretos (SP), para as duas edições, com o que levar na mochila para acampar com segurança.</p>
@@ -29,6 +32,7 @@
       <span class="chip"><b>Alpha</b> · 4 a 11/jan · programação 5–10</span>
       <span class="chip"><b>Ômega</b> · 11 a 18/jan · programação 12–17</span>
       <span class="chip">Atualizado automaticamente todo dia</span>
+    </div>
     </div>
   </div>
 </header>
@@ -161,10 +165,15 @@
 
   <section class="block" id="checklist"><div class="wrap">
     <div class="checklist">
-      <p class="so-impressao ck-evento">VI Campori DSA 2027 · Parque do Peão, Barretos (SP) · Alpha 4–11/jan · Ômega 11–18/jan</p>
-      <h2>Checklist de clima para a mochila</h2>
-      <p class="sub so-tela">Marque o que já separou. Fica salvo neste aparelho. <span id="ck-cont"></span></p>
-      <p class="so-impressao ck-meta" id="ck-meta"></p>
+      <div class="ck-cab">
+        <img class="so-impressao ck-logo" src="assets/logo.svg" alt="" width="400" height="488">
+        <div>
+          <p class="so-impressao ck-evento">VI Campori DSA 2027 · Parque do Peão, Barretos (SP) · Alpha 4–11/jan · Ômega 11–18/jan</p>
+          <h2>Checklist de clima para a mochila</h2>
+          <p class="sub so-tela">Marque o que já separou. Fica salvo neste aparelho. <span id="ck-cont"></span></p>
+          <p class="so-impressao ck-meta" id="ck-meta"></p>
+        </div>
+      </div>
       <div id="check" class="ck-grupos">
         <fieldset class="ck-grupo"><legend>Água e calor</legend><ul>
           <li><label><input type="checkbox" data-id="cantil"><span class="box" aria-hidden="true"></span><span>Cantil ou garrafa de 1 litro ou mais</span></label></li>
@@ -244,6 +253,7 @@
 </main>
 
 <footer><div class="wrap">
+  <img class="foot-logo" src="assets/logo.svg" alt="" width="400" height="488">
   <p><b>Guia não oficial.</b> Feito para ajudar clubes e participantes a se prepararem. Siga sempre as orientações da organização do Campori e da Defesa Civil.</p>
   <p>Dados de previsão: Open-Meteo (CC BY 4.0). Normais: CIIAGRO/INMET. Prognóstico: INMET/CPTEC/Funceme.</p>
 </div></footer>

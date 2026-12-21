@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 24 400 488" width="400" height="488">
+  <defs>
+    
+    <linearGradient id="bgEscudo" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0D3435" />
+      <stop offset="48%" stop-color="#0E5A4F" />
+      <stop offset="82%" stop-color="#2B7A4B" />
+      <stop offset="100%" stop-color="#6B8E23" />
+    </linearGradient>
+
+    
+    <radialGradient id="luzHeader" cx="80%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#A3C43A" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0E5A4F" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="bordaOuro" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE047" />
+      <stop offset="55%" stop-color="#F5C400" />
+      <stop offset="100%" stop-color="#C99700" />
+    </linearGradient>
+
+    
+    <linearGradient id="solGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF07C" />
+      <stop offset="100%" stop-color="#F5B800" />
+    </linearGradient>
+
+    
+    <linearGradient id="nuvemGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCEFE9" />
+    </linearGradient>
+
+    
+    <linearGradient id="gotaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#99F6E4" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+
+    
+    <linearGradient id="vermelhoBase" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B92B22" />
+      <stop offset="100%" stop-color="#7F1912" />
+    </linearGradient>
+
+    
+    <filter id="sombraSuave" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#071F20" flood-opacity="0.32" />
+    </filter>
+  </defs>
+
+  
+  <path d="M256,42
+           C336,42 396,68 416,104
+           C436,140 434,274 404,352
+           C374,430 308,468 256,480
+           C204,468 138,430 108,352
+           C78,274 76,140 96,104
+           C116,68 176,42 256,42 Z" fill="url(#bgEscudo)" stroke="url(#bordaOuro)" stroke-width="14" filter="url(#sombraSuave)" />
+
+  
+  <path d="M256,42
+           C336,42 396,68 416,104
+           C436,140 434,274 404,352
+           C374,430 308,468 256,480
+           C204,468 138,430 108,352
+           C78,274 76,140 96,104
+           C116,68 176,42 256,42 Z" fill="url(#luzHeader)" />
+
+  
+  <path d="M256,64
+           C326,64 378,86 396,118
+           C412,148 410,268 384,338
+           C358,408 300,442 256,454
+           C212,442 154,408 128,338
+           C102,268 100,148 116,118
+           C134,86 186,64 256,64 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3" />
+
+  
+  <circle cx="308" cy="176" r="56" fill="url(#solGrad)" />
+
+  
+  <path d="M180,282
+           H322
+           C356,282 384,254 384,220
+           C384,188 360,162 328,159
+           C314,122 278,96 236,96
+           C184,96 142,136 140,188
+           C114,198 98,220 98,246
+           C98,268 116,282 138,282
+           Z" fill="url(#nuvemGrad)" filter="url(#sombraSuave)" transform="translate(15, 22) scale(0.92)" />
+
+  
+  <g fill="url(#gotaGrad)">
+    <path d="M206,308 C206,308 190,330 190,342 A16,16 0 0,0 222,342 C222,330 206,308 206,308 Z" />
+    <path d="M256,320 C256,320 240,342 240,354 A16,16 0 0,0 272,354 C272,342 256,320 256,320 Z" />
+    <path d="M306,308 C306,308 290,330 290,342 A16,16 0 0,0 322,342 C322,330 306,308 306,308 Z" />
+  </g>
+
+  
+  <path d="M234,394
+           H278
+           C288,394 294,405 288,414
+           L264,448
+           C260,454 252,454 248,448
+           L224,414
+           C218,405 224,394 234,394 Z" fill="url(#bordaOuro)" />
+  <path d="M242,402
+           H270
+           C276,402 279,408 276,414
+           L260,437
+           C258,440 254,440 252,437
+           L236,414
+           C233,408 236,402 242,402 Z" fill="url(#vermelhoBase)" />
+</svg>
