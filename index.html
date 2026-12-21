@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia do Clima · VI Campori DSA 2027 · Parque do Peão, Barretos</title>
+<meta name="description" content="Previsão e estimativa de temperatura, chuva, umidade, vento e índice UV para as edições Alpha e Ômega do VI Campori de Desbravadores da DSA, com o que levar para se proteger.">
+<meta name="theme-color" content="#004b49">
+<meta property="og:title" content="Guia do Clima · VI Campori DSA 2027">
+<meta property="og:description" content="Calor, chuva, vento e UV no Parque do Peão (Barretos) nas edições Alpha e Ômega, atualizado todo dia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <span><b>Guia não oficial</b> · feito por desbravadores, para desbravadores</span>
+  <span id="atualizado">Carregando dados…</span>
+</div></div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">VI Campori de Desbravadores da DSA · Sempre Desbravador</span>
+    <h1>Guia do clima <span>e da proteção</span></h1>
+    <p>Calor, chuva, umidade, vento e radiação UV no Parque do Peão, em Barretos (SP), para as duas edições, com o que levar na mochila para acampar com segurança.</p>
+    <div class="chips">
+      <span class="chip"><b>Alpha</b> · 4 a 11/jan · programação 5–10</span>
+      <span class="chip"><b>Ômega</b> · 11 a 18/jan · programação 12–17</span>
+      <span class="chip">Atualizado automaticamente todo dia</span>
+    </div>
+  </div>
+</header>
+
+<div class="ribbon"><div class="wrap">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  <span id="ribbon-txt">Dias a mais de 16 dias de distância mostram uma <b>estimativa climatológica</b> (média histórica ajustada ao prognóstico oficial de verão). Conforme o evento se aproxima, cada dia passa a mostrar a <b>previsão dos modelos numéricos</b>, atualizada diariamente.</span>
+</div></div>
+
+<div class="wrap status">
+  <div class="card" id="status-card">
+    <div><span class="dot" id="status-dot"></span><strong id="status-main">Carregando…</strong><br><small id="status-sub"></small></div>
+    <div class="legend"><span><i style="background:var(--teal-500)"></i>Previsão de modelo</span><span><i style="background:var(--gold)"></i>Estimativa climatológica</span></div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Escolha a edição"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" id="tab-alpha" aria-selected="true" aria-controls="ed-alpha" data-ed="alpha"><strong>Edição Alpha</strong><small>4 a 11 de janeiro</small></button>
+  <button class="tab" role="tab" id="tab-omega" aria-selected="false" aria-controls="ed-omega" data-ed="omega" tabindex="-1"><strong>Edição Ômega</strong><small>11 a 18 de janeiro</small></button>
+  <a class="tab" href="#seguranca"><strong>O que levar</strong><small>riscos e checklist</small></a>
+</div></nav>
+
+<main>
+  <section class="block ed" id="ed-alpha" role="tabpanel" aria-labelledby="tab-alpha" data-ed="alpha"></section>
+  <section class="block ed" id="ed-omega" role="tabpanel" aria-labelledby="tab-omega" data-ed="omega" hidden></section>
+
+  <template id="tpl-ed">
+    <div class="wrap fade">
+      <h2 data-t="titulo"></h2>
+      <p class="sub" data-t="sub"></p>
+      <div class="kpis">
+        <div class="card kpi" style="--kc:var(--c-max)"><div class="lbl">Máxima</div><div class="big" data-k="tmax"></div><div class="note">à tarde; em sol aberto pode passar de 34 °C</div></div>
+        <div class="card kpi" style="--kc:var(--c-min)"><div class="lbl">Mínima</div><div class="big" data-k="tmin"></div><div class="note">madrugada abafada</div></div>
+        <div class="card kpi" style="--kc:var(--c-chuva)"><div class="lbl">Chance de chuva por dia</div><div class="big" data-k="chuva"></div><div class="note" data-k="chuva-nota"></div></div>
+        <div class="card kpi" style="--kc:var(--c-uv)"><div class="lbl">Índice UV máximo</div><div class="big" data-k="uv"></div><div class="note">11 ou mais é extremo</div></div>
+        <div class="card kpi" style="--kc:var(--red)"><div class="lbl">Rajadas em temporal</div><div class="big" data-k="raj"></div><div class="note" data-k="raj-nota"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Temperatura (°C)</h3><div class="chart" data-c="temp" role="img" aria-label="Temperatura máxima e mínima por dia"></div>
+          <div class="legend"><span><i style="background:var(--c-max)"></i>Máxima</span><span><i style="background:var(--c-min)"></i>Mínima</span><span><i class="dash"></i>trecho estimado</span><span><i style="background:#ece7d6"></i>dias de programação</span></div></div>
+        <div class="card"><h3>Chuva</h3><div class="chart" data-c="chuva" role="img" aria-label="Chance de chuva por dia"></div>
+          <div class="legend"><span><i style="background:var(--c-chuva)"></i>Chance de chuva</span><span><i style="background:var(--c-chuva);opacity:.35"></i>faixa estimada</span></div></div>
+        <div class="card"><h3>Índice UV</h3><div class="chart" data-c="uv" role="img" aria-label="Índice UV por dia"></div>
+          <div class="legend"><span><i style="background:var(--c-uv)"></i>Previsto / céu aberto</span><span><i style="background:var(--c-uv2)"></i>Nublado ou céu aberto (modelo)</span></div></div>
+        <div class="card"><h3>Umidade relativa do ar (%)</h3><div class="chart" data-c="ur" role="img" aria-label="Umidade relativa à tarde e de madrugada por dia"></div>
+          <div class="legend"><span><i style="background:var(--c-ur-t)"></i>Tarde (mais seca)</span><span><i style="background:var(--c-ur-m)"></i>Madrugada (mais úmida)</span></div></div>
+      </div>
+      <div class="card" style="margin-top:.9rem"><h3>Vento na escala de Beaufort</h3><div class="chart" data-c="vento" style="min-height:150px" role="img" aria-label="Vento médio e rajadas sobre a escala de Beaufort"></div></div>
+    </div>
+  </template>
+
+  <section class="block alt" id="cenarios"><div class="wrap">
+    <h2>Os dois tipos de dia</h2>
+    <p class="sub">Valem para as duas edições: fique de olho no céu e nos avisos da organização.</p>
+    <div class="scen" id="scen"></div>
+  </div></section>
+
+  <section class="block" id="seguranca"><div class="wrap">
+    <h2>Proteja-se: riscos do clima e o que levar</h2>
+    <p class="sub">Recomendações gerais para desbravadores, líderes e staff. Quem tem condição de saúde específica deve seguir a orientação do seu médico.</p>
+    <div class="safety">
+      <article class="card risk" style="--rc:#e4572e">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg></div>
+        <h3>Exaustão térmica, insolação e hipertermia</h3>
+        <p class="why">Máximas acima de 32 °C, sol forte e muita atividade ao ar livre.</p>
+        <ul><li>Garrafa ou cantil de pelo menos 1 litro, sempre cheio</li><li>Chapéu de aba larga ou boné com proteção de nuca</li><li>Roupa leve, clara e folgada; camiseta que seca rápido</li><li>Toalhinha ou bandana para molhar e pôr na nuca</li><li>Leque ou borrifador de água</li><li>Sombrinha para filas e deslocamentos</li></ul>
+        <div class="alert"><div><b>Sinais de alerta:</b> suor intenso, tontura, fraqueza, náusea e dor de cabeça indicam exaustão. Pele quente e seca, confusão ou fala arrastada podem ser insolação: leve para a sombra, refresque e chame a equipe de saúde na hora.</div></div>
+      </article>
+      <article class="card risk" style="--rc:#087d72">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div>
+        <h3>Sudorese excessiva e desidratação</h3>
+        <p class="why">No calor úmido se sua muito, e o suor evapora pouco.</p>
+        <ul><li>Água em pequenos goles o dia todo, antes da sede</li><li>Isotônico ou sachê de reidratação oral nos dias mais puxados</li><li>Frutas com bastante água no lanche</li><li>Talco ou creme antiatrito para virilha e pés</li><li>Meias extras e um par de chinelos</li><li>Desodorante e lenços umedecidos</li></ul>
+        <div class="alert"><div><b>Dica:</b> urina escura é sinal de que falta água.</div></div>
+      </article>
+      <article class="card risk" style="--rc:#7b3fa0">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+        <h3>Radiação UV extrema e queimaduras</h3>
+        <p class="why">UV 12 a 14 com céu aberto. Mesmo nublado, o UV continua alto.</p>
+        <ul><li>Protetor solar FPS 50 ou mais, resistente à água; reaplicar a cada 2 horas e depois de suar ou se molhar</li><li>Protetor labial com FPS</li><li>Óculos de sol com proteção UV</li><li>Camiseta com proteção UV ou manga longa leve</li><li>Hidratante pós-sol</li></ul>
+        <div class="alert"><div><b>Horário crítico:</b> das 10h às 16h, busque sombra sempre que puder.</div></div>
+      </article>
+      <article class="card risk" style="--rc:#d4a017">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3>Raios e temporais</h3>
+        <p class="why">Pancadas de verão vêm com trovoadas, quase sempre à tarde ou à noite.</p>
+        <ul><li>Capa de chuva (não guarda-chuva) para circular no temporal</li><li>Lanterna de cabeça com pilhas extras</li><li>Apito, para sinalizar o grupo</li><li>Celular carregado e carregador portátil</li></ul>
+        <div class="alert"><div><b>Ao ouvir trovão:</b> saia de áreas abertas, não fique sob árvores isoladas, tendas ou estruturas de metal, e vá ao abrigo indicado pela organização. Espere cerca de 30 minutos após o último trovão.</div></div>
+      </article>
+      <article class="card risk" style="--rc:#2f7fc1">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20L12 4l9 16zM12 4v16M8 20l4-6 4 6"/></svg></div>
+        <h3>Barraca alagada</h3>
+        <p class="why">Uma pancada forte pode despejar dezenas de milímetros em menos de uma hora.</p>
+        <ul><li>Lona de chão um pouco menor que a base da barraca, para não juntar água por baixo</li><li>Sobreteto bem esticado, estacas extras e martelo</li><li>Sacos estanques ou sacolas plásticas grossas para roupas e documentos</li><li>Isolante ou colchonete que não absorva água</li><li>Pá pequena de camping e corda extra</li><li>Montar em terreno mais alto, longe de valas e da enxurrada</li></ul>
+      </article>
+      <article class="card risk" style="--rc:#5b6fd6">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/></svg></div>
+        <h3>Hipotermia leve depois da chuva</h3>
+        <p class="why">Risco baixo, mas real para quem dorme molhado: a madrugada fica perto de 21 °C e esfria mais depois de chuva longa.</p>
+        <ul><li>Uma muda completa de roupa seca em saco estanque, só para dormir</li><li>Agasalho leve ou corta-vento</li><li>Saco de dormir leve ou lençol com manta fina</li><li>Toalha de microfibra, que seca rápido</li></ul>
+        <div class="alert"><div><b>Sinais de alerta:</b> tremor que não para e lábios arroxeados. Troque a roupa molhada e aqueça a pessoa.</div></div>
+      </article>
+      <article class="card risk" style="--rc:#a0785a">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></div>
+        <h3>Vento com poeira</h3>
+        <p class="why">Rajadas fortes na chegada dos temporais levantam terra e objetos soltos.</p>
+        <ul><li>Óculos de sol ou de proteção</li><li>Bandana ou máscara para nariz e boca</li><li>Colírio lubrificante (soro fisiológico)</li><li>Prendedores e cordas para amarrar lonas e varais</li><li>Recolher objetos leves quando o vento aumentar</li></ul>
+      </article>
+      <article class="card risk" style="--rc:#6c8f3a">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 9V4M9 12H3M21 12h-6M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg></div>
+        <h3>Mosquitos depois da chuva</h3>
+        <p class="why">Calor e água parada favorecem mosquitos, entre eles o da dengue.</p>
+        <ul><li>Repelente, reaplicado como indica o rótulo</li><li>Roupa leve de manga longa ao entardecer</li><li>Não deixar copos, lonas ou baldes juntando água</li></ul>
+      </article>
+    </div>
+  </div></section>
+
+  <section class="block" id="checklist"><div class="wrap">
+    <div class="checklist">
+      <h2>Checklist de clima para a mochila</h2>
+      <p class="sub">Marque o que já separou. Fica salvo neste aparelho.</p>
+      <ul id="check">
+        <li><label><input type="checkbox"> Cantil ou garrafa de 1 litro ou mais</label></li>
+        <li><label><input type="checkbox"> Sachês de reidratação ou isotônico</label></li>
+        <li><label><input type="checkbox"> Protetor solar FPS 50+ e protetor labial</label></li>
+        <li><label><input type="checkbox"> Chapéu de aba larga ou boné</label></li>
+        <li><label><input type="checkbox"> Óculos de sol com proteção UV</label></li>
+        <li><label><input type="checkbox"> Camisetas leves que secam rápido</label></li>
+        <li><label><input type="checkbox"> Manga longa leve ou camisa UV</label></li>
+        <li><label><input type="checkbox"> Capa de chuva</label></li>
+        <li><label><input type="checkbox"> Toalha de microfibra e bandana</label></li>
+        <li><label><input type="checkbox"> Muda de roupa seca em saco estanque</label></li>
+        <li><label><input type="checkbox"> Agasalho leve ou corta-vento</label></li>
+        <li><label><input type="checkbox"> Meias extras e chinelo</label></li>
+        <li><label><input type="checkbox"> Talco ou creme antiatrito</label></li>
+        <li><label><input type="checkbox"> Repelente</label></li>
+        <li><label><input type="checkbox"> Lanterna de cabeça e pilhas</label></li>
+        <li><label><input type="checkbox"> Carregador portátil</label></li>
+        <li><label><input type="checkbox"> Apito</label></li>
+        <li><label><input type="checkbox"> Lona de chão, estacas e corda extras</label></li>
+        <li><label><input type="checkbox"> Sacos plásticos grossos ou estanques</label></li>
+        <li><label><input type="checkbox"> Colírio lubrificante (soro fisiológico)</label></li>
+      </ul>
+      <div class="acts"><button class="btn" id="btn-share">Compartilhar o guia</button><button class="btn ghost" id="btn-print">Imprimir</button><button class="btn ghost" id="btn-clear">Limpar marcações</button></div>
+    </div>
+  </div></section>
+
+  <section class="block" id="emergencia"><div class="wrap">
+    <h2>Em emergência</h2>
+    <p class="sub">Procure primeiro a equipe de saúde e a coordenação do evento. Fora dela:</p>
+    <div class="emerg"><div class="card"><b>192</b>SAMU</div><div class="card"><b>193</b>Bombeiros</div><div class="card"><b>199</b>Defesa Civil</div></div>
+  </div></section>
+
+  <section class="block alt" id="historico"><div class="wrap">
+    <h2>Por que a incerteza é grande</h2>
+    <p class="sub">Chuva de janeiro em Barretos, ano a ano (pluviômetro CIIAGRO). Linha tracejada: normal das estações.</p>
+    <div class="card"><div class="chart" id="hist" style="min-height:270px" role="img" aria-label="Chuva de janeiro por ano em Barretos"></div></div>
+  </div></section>
+
+  <section class="block" id="metodo"><div class="wrap">
+    <details>
+      <summary>Como os números são calculados</summary>
+      <p id="metodo-txt"></p>
+      <p>Previsão de modelo: <a href="https://open-meteo.com">Open-Meteo</a>, que combina modelos numéricos globais e regionais. É consultada todo dia por uma rotina automática e também ao abrir esta página. A umidade da tarde é a menor entre 12h e 17h e a da madrugada é a maior entre 0h e 7h. O vento médio é a média entre 8h e 20h, e as rajadas são a máxima do dia.</p>
+      <div class="tw card"><table id="tabela"><thead><tr><th>Edição</th><th>Dia</th><th>Origem</th><th>Máx °C</th><th>Mín °C</th><th>Chuva %</th><th>Chuva mm</th><th>UR tarde %</th><th>UR madr. %</th><th>Vento km/h</th><th>Rajada km/h</th><th>UV</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </div></section>
+
+  <section class="block" id="fontes"><div class="wrap">
+    <details>
+      <summary>Fontes</summary>
+      <ul>
+        <li><a href="https://camporidsa.org">Campori DSA 2027: datas, local e tema</a></li>
+        <li><a href="https://portal.inmet.gov.br/noticias/ver%C3%A3o-deve-ter-calor-acima-da-m%C3%A9dia-em-quase-todo-o-pa%C3%ADs-e-mais-chuva-no-sudeste">INMET/CPTEC/Funceme: prognóstico de jan–mar/2027</a></li>
+        <li><a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">NOAA/CPC: discussão do ENSO</a></li>
+        <li><a href="https://wmo.int/resources/publication-series/el-ninola-nina-updates/november-2026">OMM: El Niño/La Niña Update (nov/2026)</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Barretos">Tabela climática de Barretos (CIIAGRO e INMET)</a></li>
+        <li><a href="https://udop.com.br/indices-pluviometricos-arquivos/35/2002a2025_historico_chuva_barretos.pdf">UDOP/CIIAGRO: chuva de Barretos 2002–2025</a></li>
+        <li><a href="https://www.ba.gov.br/inema/sites/site-inema/files/2026-01/Boletim%20de%20Previs%C3%A3o%20de%20IUVs%20%2812-01-2026%29.pdf">INEMA/CPTEC: índice UV em janeiro</a></li>
+        <li><a href="https://open-meteo.com/en/docs">Open-Meteo: API de previsão</a></li>
+        <li><a href="https://capital.sp.gov.br/documents/d/saude/folder_comite_altas_2024-a4-pdf">Prefeitura de São Paulo: sinais de exaustão e insolação</a></li>
+        <li><a href="https://agenciagov.ebc.com.br/noticias/202403/ministerio-da-saude-reforca-orientacoes-de-cuidado-diante-de-uma-nova-onda-de-calor">Ministério da Saúde: cuidados com o calor</a></li>
+        <li><a href="https://catracalivre.com.br/noticias/fazer-evitar-durante-tempestade-raios-orientacoes-inpe-proteger/">ELAT/INPE: proteção contra raios</a></li>
+      </ul>
+    </details>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Guia não oficial.</b> Feito para ajudar clubes e participantes a se prepararem. Siga sempre as orientações da organização do Campori e da Defesa Civil.</p>
+  <p>Dados de previsão: Open-Meteo (CC BY 4.0). Normais: CIIAGRO/INMET. Prognóstico: INMET/CPTEC/Funceme.</p>
+</div></footer>
+
+<div id="tip" class="tip" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+{
+ "local": {
+  "nome": "Parque do Peão, Barretos (SP)",
+  "lat": -20.53,
+  "lon": -48.57,
+  "nota": "Coordenada aproximada do Parque do Peão; confira e ajuste se quiser."
+ },
+ "edicoes": [
+  {
+   "id": "alpha",
+   "nome": "Alpha",
+   "inicio": "2027-01-04",
+   "fim": "2027-01-11",
+   "programacao_inicio": "2027-01-05",
+   "programacao_fim": "2027-01-10"
+  },
+  {
+   "id": "omega",
+   "nome": "Ômega",
+   "inicio": "2027-01-11",
+   "fim": "2027-01-18",
+   "programacao_inicio": "2027-01-12",
+   "programacao_fim": "2027-01-17"
+  }
+ ],
+ "estimativa_base": {
+  "tmax_lo": 32,
+  "tmax_hi": 33,
+  "tmin_lo": 21,
+  "tmin_hi": 22,
+  "chuva_lo": 50,
+  "chuva_hi": 65,
+  "ur_tarde_lo": 50,
+  "ur_tarde_hi": 60,
+  "ur_madr_lo": 90,
+  "ur_madr_hi": 95,
+  "vento_lo": 8,
+  "vento_hi": 15,
+  "raj_lo": 40,
+  "raj_hi": 70,
+  "uv_lo": 12,
+  "uv_hi": 14,
+  "uv_nub_lo": 5,
+  "uv_nub_hi": 9
+ },
+ "estimativa_metodo": "Normais de janeiro das estações de Barretos (CIIAGRO/INMET, 1993–2020) somadas a até 1 °C pelo prognóstico INMET/CPTEC/Funceme de verão mais quente e chuvoso (El Niño muito forte). Umidade e vento: faixas típicas de janeiro no norte paulista. UV: valores de janeiro do CPTEC e do Copernicus CAMS para a mesma faixa de latitude.",
+ "normais": [
+  {
+   "id": "tmax",
+   "variavel": "Média das máximas",
+   "valor": 32.0,
+   "unidade": "°C",
+   "base": "Estações CIIAGRO/INMET, 1993–2020",
+   "fonte": "Wikipedia – Barretos (Climate data), fontes CIIAGRO e INMET"
+  },
+  {
+   "id": "tmin",
+   "variavel": "Média das mínimas",
+   "valor": 20.9,
+   "unidade": "°C",
+   "base": "Estações CIIAGRO/INMET, 1993–2020",
+   "fonte": "Wikipedia – Barretos (Climate data), fontes CIIAGRO e INMET"
+  },
+  {
+   "id": "chuva",
+   "variavel": "Chuva em janeiro",
+   "valor": 295.4,
+   "unidade": "mm",
+   "base": "Estações CIIAGRO/INMET, 1993–2020",
+   "fonte": "Wikipedia – Barretos (Climate data), fontes CIIAGRO e INMET"
+  },
+  {
+   "id": "dias",
+   "variavel": "Dias com chuva ≥ 1 mm",
+   "valor": 14.3,
+   "unidade": "dias",
+   "base": "Estações CIIAGRO/INMET, 1993–2020",
+   "fonte": "Wikipedia – Barretos (Climate data), fontes CIIAGRO e INMET"
+  },
+  {
+   "id": "recmax",
+   "variavel": "Recorde de máxima (jan)",
+   "valor": 38.8,
+   "unidade": "°C",
+   "base": "Estação, 2010 em diante",
+   "fonte": "Wikipedia – Barretos (Climate data)"
+  },
+  {
+   "id": "recmin",
+   "variavel": "Recorde de mínima (jan)",
+   "valor": 14.4,
+   "unidade": "°C",
+   "base": "Estação, 2010 em diante",
+   "fonte": "Wikipedia – Barretos (Climate data)"
+  },
+  {
+   "id": "tmax_era5",
+   "variavel": "Média das máximas (reanálise)",
+   "valor": 29.8,
+   "unidade": "°C",
+   "base": "ERA5, 1991–2020",
+   "fonte": "weatherandclimate.com (Open-Meteo/ERA5)"
+  },
+  {
+   "id": "tmin_era5",
+   "variavel": "Média das mínimas (reanálise)",
+   "valor": 21.5,
+   "unidade": "°C",
+   "base": "ERA5, 1991–2020",
+   "fonte": "weatherandclimate.com (Open-Meteo/ERA5)"
+  },
+  {
+   "id": "chuva_era5",
+   "variavel": "Chuva em janeiro (reanálise)",
+   "valor": 259,
+   "unidade": "mm",
+   "base": "ERA5, 1991–2020",
+   "fonte": "weatherandclimate.com (Open-Meteo/ERA5)"
+  },
+  {
+   "id": "anom_t",
+   "variavel": "Anomalia de temperatura prevista (Sudeste, jan–mar)",
+   "valor": 2,
+   "unidade": "°C (até)",
+   "base": "Prognóstico INMET/CPTEC/Funceme",
+   "fonte": "INMET – Verão deve ter calor acima da média… (dez/2026)"
+  }
+ ],
+ "janeiros": [
+  {
+   "ano": "2003",
+   "mm": 517.4
+  },
+  {
+   "ano": "2004",
+   "mm": 230.0
+  },
+  {
+   "ano": "2005",
+   "mm": 407.8
+  },
+  {
+   "ano": "2006",
+   "mm": 320.3
+  },
+  {
+   "ano": "2007",
+   "mm": 446.0
+  },
+  {
+   "ano": "2008",
+   "mm": 304.2
+  },
+  {
+   "ano": "2009",
+   "mm": 249.0
+  },
+  {
+   "ano": "2017",
+   "mm": 198.0
+  },
+  {
+   "ano": "2018",
+   "mm": 332.3
+  },
+  {
+   "ano": "2019",
+   "mm": 32.0
+  },
+  {
+   "ano": "2020",
+   "mm": 215.2
+  },
+  {
+   "ano": "2021",
+   "mm": 214.5
+  },
+  {
+   "ano": "2022",
+   "mm": 347.5
+  },
+  {
+   "ano": "2023",
+   "mm": 442.0
+  },
+  {
+   "ano": "2024",
+   "mm": 103.9
+  }
+ ],
+ "vento_escala": [
+  {
+   "classe": "Calmo",
+   "beaufort": "0",
+   "de_kmh": 0,
+   "ate_kmh": 2,
+   "faixa": "< 2 km/h",
+   "efeito": "Fumaça sobe na vertical",
+   "cor": "#cfd8e3"
+  },
+  {
+   "classe": "Leve",
+   "beaufort": "1–3",
+   "de_kmh": 2,
+   "ate_kmh": 20,
+   "faixa": "2–19 km/h",
+   "efeito": "Folhas e bandeirolas se mexem; sente-se no rosto",
+   "cor": "#7cc6a4"
+  },
+  {
+   "classe": "Moderado",
+   "beaufort": "4–5",
+   "de_kmh": 20,
+   "ate_kmh": 39,
+   "faixa": "20–38 km/h",
+   "efeito": "Levanta poeira e papéis; galhos pequenos balançam",
+   "cor": "#f2c14e"
+  },
+  {
+   "classe": "Forte",
+   "beaufort": "6–7",
+   "de_kmh": 39,
+   "ate_kmh": 62,
+   "faixa": "39–61 km/h",
+   "efeito": "Galhos grandes balançam; difícil usar guarda-chuva; tendas leves sofrem",
+   "cor": "#f28c38"
+  },
+  {
+   "classe": "Muito forte",
+   "beaufort": "8–9",
+   "de_kmh": 62,
+   "ate_kmh": 89,
+   "faixa": "62–88 km/h",
+   "efeito": "Quebra galhos; difícil andar contra o vento; danos a estruturas leves",
+   "cor": "#d94a2b"
+  },
+  {
+   "classe": "Severo",
+   "beaufort": "10–12",
+   "de_kmh": 89,
+   "ate_kmh": 999,
+   "faixa": "≥ 89 km/h",
+   "efeito": "Derruba árvores e destelha; risco a pessoas e estruturas",
+   "cor": "#8c0200"
+  }
+ ],
+ "cenarios": [
+  {
+   "cenario": "Verão clássico (mais provável)",
+   "ceu": "Manhã de sol, nuvens à tarde",
+   "tmax": "32–35 °C",
+   "chuva": "Pancadas com trovoadas à tarde/noite, 10–40 mm em pouco tempo",
+   "ur": "45–55% à tarde",
+   "vento": "Leve; rajadas fortes (40–70 km/h) só durante o temporal",
+   "uv": "12–14 · Extremo"
+  },
+  {
+   "cenario": "Episódio de ZCAS",
+   "ceu": "Nublado por 2 a 4 dias",
+   "tmax": "25–28 °C",
+   "chuva": "Chuva contínua ou frequente, 20–60 mm/dia",
+   "ur": "75–95% o dia todo",
+   "vento": "Leve a moderado, sem rajadas marcantes",
+   "uv": "5–9 · Moderado a muito alto"
+  }
+ ]
+}
