@@ -38,6 +38,18 @@
   <span id="ribbon-txt">Dias a mais de 16 dias de distância mostram uma <b>estimativa climatológica</b> (média histórica ajustada ao prognóstico oficial de verão). Conforme o evento se aproxima, cada dia passa a mostrar a <b>previsão dos modelos numéricos</b>, atualizada diariamente.</span>
 </div></div>
 
+<div class="wrap alerta" id="alerta" role="alert" hidden>
+  <div class="alerta-box">
+    <div class="alerta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+    <div class="alerta-corpo">
+      <h2 id="alerta-tit">Alerta</h2>
+      <ul id="alerta-dias"></ul>
+      <div id="alerta-dicas"></div>
+      <small>É previsão de modelo e ainda pode mudar. Siga sempre os avisos da organização e da Defesa Civil.</small>
+    </div>
+  </div>
+</div>
+
 <div class="wrap status">
   <div class="card" id="status-card">
     <div><span class="dot" id="status-dot"></span><strong id="status-main">Carregando…</strong><br><small id="status-sub"></small></div>
@@ -59,6 +71,7 @@
     <div class="wrap fade">
       <h2 data-t="titulo"></h2>
       <p class="sub" data-t="sub"></p>
+      <div class="ed-alerta" data-t="alertas" hidden></div>
       <div class="kpis">
         <div class="card kpi" style="--kc:var(--c-max)"><div class="lbl">Máxima</div><div class="big" data-k="tmax"></div><div class="note">à tarde; em sol aberto pode passar de 34 °C</div></div>
         <div class="card kpi" style="--kc:var(--c-min)"><div class="lbl">Mínima</div><div class="big" data-k="tmin"></div><div class="note">madrugada abafada</div></div>
@@ -148,31 +161,44 @@
 
   <section class="block" id="checklist"><div class="wrap">
     <div class="checklist">
+      <p class="so-impressao ck-evento">VI Campori DSA 2027 · Parque do Peão, Barretos (SP) · Alpha 4–11/jan · Ômega 11–18/jan</p>
       <h2>Checklist de clima para a mochila</h2>
-      <p class="sub">Marque o que já separou. Fica salvo neste aparelho.</p>
-      <ul id="check">
-        <li><label><input type="checkbox"> Cantil ou garrafa de 1 litro ou mais</label></li>
-        <li><label><input type="checkbox"> Sachês de reidratação ou isotônico</label></li>
-        <li><label><input type="checkbox"> Protetor solar FPS 50+ e protetor labial</label></li>
-        <li><label><input type="checkbox"> Chapéu de aba larga ou boné</label></li>
-        <li><label><input type="checkbox"> Óculos de sol com proteção UV</label></li>
-        <li><label><input type="checkbox"> Camisetas leves que secam rápido</label></li>
-        <li><label><input type="checkbox"> Manga longa leve ou camisa UV</label></li>
-        <li><label><input type="checkbox"> Capa de chuva</label></li>
-        <li><label><input type="checkbox"> Toalha de microfibra e bandana</label></li>
-        <li><label><input type="checkbox"> Muda de roupa seca em saco estanque</label></li>
-        <li><label><input type="checkbox"> Agasalho leve ou corta-vento</label></li>
-        <li><label><input type="checkbox"> Meias extras e chinelo</label></li>
-        <li><label><input type="checkbox"> Talco ou creme antiatrito</label></li>
-        <li><label><input type="checkbox"> Repelente</label></li>
-        <li><label><input type="checkbox"> Lanterna de cabeça e pilhas</label></li>
-        <li><label><input type="checkbox"> Carregador portátil</label></li>
-        <li><label><input type="checkbox"> Apito</label></li>
-        <li><label><input type="checkbox"> Lona de chão, estacas e corda extras</label></li>
-        <li><label><input type="checkbox"> Sacos plásticos grossos ou estanques</label></li>
-        <li><label><input type="checkbox"> Colírio lubrificante (soro fisiológico)</label></li>
-      </ul>
-      <div class="acts"><button class="btn" id="btn-share">Compartilhar o guia</button><button class="btn ghost" id="btn-print">Imprimir</button><button class="btn ghost" id="btn-clear">Limpar marcações</button></div>
+      <p class="sub so-tela">Marque o que já separou. Fica salvo neste aparelho. <span id="ck-cont"></span></p>
+      <p class="so-impressao ck-meta" id="ck-meta"></p>
+      <div id="check" class="ck-grupos">
+        <fieldset class="ck-grupo"><legend>Água e calor</legend><ul>
+          <li><label><input type="checkbox" data-id="cantil"><span class="box" aria-hidden="true"></span><span>Cantil ou garrafa de 1 litro ou mais</span></label></li>
+          <li><label><input type="checkbox" data-id="reidratacao"><span class="box" aria-hidden="true"></span><span>Sachês de reidratação ou isotônico</span></label></li>
+          <li><label><input type="checkbox" data-id="camisetas"><span class="box" aria-hidden="true"></span><span>Camisetas leves que secam rápido</span></label></li>
+          <li><label><input type="checkbox" data-id="toalha"><span class="box" aria-hidden="true"></span><span>Toalha de microfibra e bandana</span></label></li>
+        </ul></fieldset>
+        <fieldset class="ck-grupo"><legend>Sol</legend><ul>
+          <li><label><input type="checkbox" data-id="protetor"><span class="box" aria-hidden="true"></span><span>Protetor solar FPS 50+ e protetor labial</span></label></li>
+          <li><label><input type="checkbox" data-id="chapeu"><span class="box" aria-hidden="true"></span><span>Chapéu de aba larga ou boné</span></label></li>
+          <li><label><input type="checkbox" data-id="oculos"><span class="box" aria-hidden="true"></span><span>Óculos de sol com proteção UV</span></label></li>
+          <li><label><input type="checkbox" data-id="manga"><span class="box" aria-hidden="true"></span><span>Manga longa leve ou camisa UV</span></label></li>
+        </ul></fieldset>
+        <fieldset class="ck-grupo"><legend>Chuva e roupa seca</legend><ul>
+          <li><label><input type="checkbox" data-id="capa"><span class="box" aria-hidden="true"></span><span>Capa de chuva</span></label></li>
+          <li><label><input type="checkbox" data-id="muda"><span class="box" aria-hidden="true"></span><span>Muda de roupa seca em saco estanque</span></label></li>
+          <li><label><input type="checkbox" data-id="agasalho"><span class="box" aria-hidden="true"></span><span>Agasalho leve ou corta-vento</span></label></li>
+          <li><label><input type="checkbox" data-id="meias"><span class="box" aria-hidden="true"></span><span>Meias extras e chinelo</span></label></li>
+          <li><label><input type="checkbox" data-id="sacos"><span class="box" aria-hidden="true"></span><span>Sacos plásticos grossos ou estanques</span></label></li>
+        </ul></fieldset>
+        <fieldset class="ck-grupo"><legend>Barraca e noite</legend><ul>
+          <li><label><input type="checkbox" data-id="lona"><span class="box" aria-hidden="true"></span><span>Lona de chão, estacas e corda extras</span></label></li>
+          <li><label><input type="checkbox" data-id="lanterna"><span class="box" aria-hidden="true"></span><span>Lanterna de cabeça e pilhas</span></label></li>
+          <li><label><input type="checkbox" data-id="carregador"><span class="box" aria-hidden="true"></span><span>Carregador portátil</span></label></li>
+          <li><label><input type="checkbox" data-id="apito"><span class="box" aria-hidden="true"></span><span>Apito</span></label></li>
+        </ul></fieldset>
+        <fieldset class="ck-grupo"><legend>Pele e saúde</legend><ul>
+          <li><label><input type="checkbox" data-id="talco"><span class="box" aria-hidden="true"></span><span>Talco ou creme antiatrito</span></label></li>
+          <li><label><input type="checkbox" data-id="repelente"><span class="box" aria-hidden="true"></span><span>Repelente</span></label></li>
+          <li><label><input type="checkbox" data-id="colirio"><span class="box" aria-hidden="true"></span><span>Colírio lubrificante (soro fisiológico)</span></label></li>
+        </ul></fieldset>
+      </div>
+      <div class="acts"><button class="btn" id="btn-share">Compartilhar o guia</button><button class="btn ghost" id="btn-print">Imprimir checklist</button><button class="btn ghost" id="btn-clear">Limpar marcações</button></div>
+      <p class="so-impressao ck-rodape">Guia não oficial do clima · <span id="ck-url"></span> · Siga sempre as orientações da organização do Campori.</p>
     </div>
   </div></section>
 

@@ -46,6 +46,22 @@ def faixa_classe(lo, hi, escala):
     return f"{a} a {b.lower()}"
 
 
+def calcular_alertas(linha, limites):
+    """Lista de alertas de um dia com previsao de modelo (estritamente acima do limite).
+
+    Mesma regra de alertasDe() em assets/app.js. A estimativa climatologica nao dispara alerta.
+    """
+    if linha.get("origem") != "previsao" or not limites:
+        return []
+    regras = [
+        ("rajada", linha.get("raj_hi"), limites.get("rajada_kmh")),
+        ("uv", linha.get("uv_hi"), limites.get("uv")),
+        ("chuva", linha.get("chuva_mm"), limites.get("chuva_mm")),
+    ]
+    return [{"tipo": t, "valor": v, "limite": lim}
+            for t, v, lim in regras if v is not None and lim is not None and v > lim]
+
+
 def buscar_open_meteo(lat, lon):
     params = {
         "latitude": lat,
@@ -145,6 +161,7 @@ def montar(clima, prev, hoje):
                 linha.update({k: v for k, v in base.items()})
             linha["vento_classe"] = faixa_classe(linha.get("vento_lo"), linha.get("vento_hi"), escala)
             linha["rajada_classe"] = faixa_classe(linha.get("raj_lo"), linha.get("raj_hi"), escala)
+            linha["alertas"] = calcular_alertas(linha, clima.get("alertas"))
             dias.append(linha)
             d += dt.timedelta(days=1)
     return dias
@@ -175,6 +192,7 @@ def main():
 
     dias = montar(clima, prev, hoje)
     n_prev = sum(1 for d in dias if d["origem"] == "previsao")
+    n_alerta = len({d["data"] for d in dias if d["alertas"]})
     saida = {
         "gerado_em": agora.isoformat(timespec="minutes"),
         "local": clima["local"],
@@ -182,10 +200,11 @@ def main():
         "url_consulta": url,
         "erro_consulta": erro,
         "dias_com_previsao": n_prev,
+        "dias_com_alerta": n_alerta,
         "dias": dias,
     }
     SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"OK: {len(dias)} dias, {n_prev} com previsao de modelo -> {SAIDA.relative_to(RAIZ)}")
+    print(f"OK: {len(dias)} dias, {n_prev} com previsao de modelo, {n_alerta} data(s) com alerta -> {SAIDA.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

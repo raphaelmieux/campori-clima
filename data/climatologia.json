@@ -43,6 +43,12 @@
   "uv_nub_lo": 5,
   "uv_nub_hi": 9
  },
+ "alertas": {
+  "rajada_kmh": 60,
+  "uv": 11,
+  "chuva_mm": 30,
+  "nota": "Alerta em destaque quando a previsão de modelo de um dia fica acima destes valores. A estimativa climatológica não dispara alerta."
+ },
  "estimativa_metodo": "Normais de janeiro das estações de Barretos (CIIAGRO/INMET, 1993–2020) somadas a até 1 °C pelo prognóstico INMET/CPTEC/Funceme de verão mais quente e chuvoso (El Niño muito forte). Umidade e vento: faixas típicas de janeiro no norte paulista. UV: valores de janeiro do CPTEC e do Copernicus CAMS para a mesma faixa de latitude.",
  "normais": [
   {

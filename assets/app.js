@@ -24,6 +24,8 @@
     ]);
     CLIMA = c;
     DADOS = p || { gerado_em: null, dias: montarClimatologia() };
+    // JSON antigo, sem o campo alertas: calcula aqui com a mesma regra do script
+    DADOS.dias.forEach((d) => { if (!Array.isArray(d.alertas)) d.alertas = alertasDe(d); });
     desenharTudo();
     atualizarAoVivo();
   }
@@ -37,7 +39,7 @@
           id: `${ed.id}-${iso}`, edicao: ed.nome, edicao_id: ed.id, data: iso,
           dia: `${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`, curto: `${d.getDate()}/${d.getMonth() + 1}`,
           programacao: iso >= ed.programacao_inicio && iso <= ed.programacao_fim,
-          origem: 'climatologia', chuva_mm: null, uv_ceu_aberto: null
+          origem: 'climatologia', chuva_mm: null, uv_ceu_aberto: null, alertas: []
         }, CLIMA.estimativa_base));
       }
     });
@@ -53,6 +55,25 @@
     const a = classe(lo), b = classe(hi);
     return !a || a === b ? b : `${a} a ${b.toLowerCase()}`;
   }
+
+  // Alertas: mesma regra de calcular_alertas() em scripts/atualizar_previsao.py.
+  // Só a previsão de modelo dispara alerta; valores estritamente acima do limite.
+  function alertasDe(linha) {
+    const lim = CLIMA.alertas;
+    if (linha.origem !== 'previsao' || !lim) return [];
+    return [['rajada', linha.raj_hi, lim.rajada_kmh], ['uv', linha.uv_hi, lim.uv], ['chuva', linha.chuva_mm, lim.chuva_mm]]
+      .filter(([, v, l]) => v != null && l != null && v > l)
+      .map(([tipo, valor, limite]) => ({ tipo, valor, limite }));
+  }
+  const ALERTA = {
+    rajada: { chave: 'rajada_kmh', nome: 'Rajadas fortes', valor: (v) => `até ${fmt(v)} km/h`, lim: (l) => `acima de ${fmt(l)} km/h`,
+      dica: 'Prenda lonas, varais e sobretetos, recolha objetos soltos e fique longe de árvores e estruturas que podem cair.' },
+    uv: { chave: 'uv', nome: 'UV extremo', valor: (v) => `índice ${fmt(v, 1)}`, lim: (l) => `acima de ${fmt(l)}`,
+      dica: 'Fique na sombra das 10h às 16h, passe protetor solar a cada 2 horas e use chapéu, óculos e manga longa leve.' },
+    chuva: { chave: 'chuva_mm', nome: 'Chuva forte', valor: (v) => `${fmt(v, 1)} mm`, lim: (l) => `acima de ${fmt(l)} mm`,
+      dica: 'Deixe a barraca em lugar alto, roupas em sacos estanques e a capa de chuva à mão. Ao ouvir trovão, vá para o abrigo.' }
+  };
+  const temAlerta = (r, tipo) => (r.alertas || []).some((a) => a.tipo === tipo);
 
   async function atualizarAoVivo() {
     const { lat, lon } = CLIMA.local;
@@ -117,6 +138,7 @@
     });
     o.vento_classe = classeFaixa(o.vento_lo, o.vento_hi);
     o.rajada_classe = classeFaixa(o.raj_lo, o.raj_hi);
+    o.alertas = alertasDe(o);
     return o;
   }
 
@@ -125,6 +147,7 @@
   // ---------- desenho ----------
   function desenharTudo() {
     desenharStatus();
+    desenharAlerta();
     $$('section.ed').forEach((sec) => {
       if (!sec.firstElementChild) sec.appendChild($('#tpl-ed').content.cloneNode(true));
       desenharEdicao(sec);
@@ -152,6 +175,70 @@
     }
   }
 
+  // dias com alerta, agrupados por data (11/1 está nas duas edições)
+  function diasComAlerta(rows) {
+    const porData = new Map();
+    rows.filter((r) => r.alertas && r.alertas.length).forEach((r) => {
+      const d = porData.get(r.data) || { data: r.data, dia: r.dia, edicoes: [], alertas: r.alertas };
+      if (!d.edicoes.includes(r.edicao)) d.edicoes.push(r.edicao);
+      porData.set(r.data, d);
+    });
+    return [...porData.values()].sort((a, b) => a.data.localeCompare(b.data));
+  }
+  function chip(a) {
+    const s = document.createElement('span'); s.className = 'achip ' + a.tipo;
+    const b = document.createElement('b'); b.textContent = ALERTA[a.tipo].nome;
+    s.append(b, ' · ' + ALERTA[a.tipo].valor(a.valor));
+    return s;
+  }
+
+  function desenharAlerta() {
+    const box = $('#alerta');
+    const dias = diasComAlerta(DADOS.dias);
+    box.hidden = !dias.length;
+    if (!dias.length) return;
+    $('#alerta-tit').textContent = dias.length === 1
+      ? 'Alerta: 1 dia com tempo severo na previsão'
+      : `Alerta: ${dias.length} dias com tempo severo na previsão`;
+    const ul = $('#alerta-dias'); ul.replaceChildren();
+    dias.forEach((d) => {
+      const li = document.createElement('li');
+      const quando = document.createElement('span'); quando.className = 'quando';
+      const b = document.createElement('b'); b.textContent = d.dia;
+      const ed = document.createElement('small'); ed.textContent = d.edicoes.join(' e ');
+      quando.append(b, ed);
+      const chips = document.createElement('span'); chips.className = 'chips-al';
+      d.alertas.forEach((a) => chips.appendChild(chip(a)));
+      li.append(quando, chips); ul.appendChild(li);
+    });
+    const dicas = $('#alerta-dicas'); dicas.replaceChildren();
+    const tipos = ['rajada', 'uv', 'chuva'].filter((t) => dias.some((d) => d.alertas.some((a) => a.tipo === t)));
+    tipos.forEach((t) => {
+      const p = document.createElement('p');
+      const b = document.createElement('b'); b.textContent = `${ALERTA[t].nome} (${ALERTA[t].lim(CLIMA.alertas[ALERTA[t].chave])}): `;
+      p.append(b, ALERTA[t].dica); dicas.appendChild(p);
+    });
+  }
+
+  function desenharEdicaoAlerta(sec, rows) {
+    const el = sec.querySelector('[data-t="alertas"]');
+    const dias = diasComAlerta(rows);
+    el.hidden = !dias.length;
+    el.replaceChildren();
+    if (!dias.length) return;
+    const tit = document.createElement('strong');
+    tit.textContent = dias.length === 1 ? 'Alerta em 1 dia desta edição' : `Alerta em ${dias.length} dias desta edição`;
+    const ul = document.createElement('ul');
+    dias.forEach((d) => {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = d.dia; li.appendChild(b);
+      d.alertas.forEach((a) => li.appendChild(chip(a)));
+      ul.appendChild(li);
+    });
+    const a = document.createElement('a'); a.href = '#alerta'; a.textContent = 'O que fazer';
+    el.append(tit, ul, a);
+  }
+
   function desenharEdicao(sec) {
     const ed = sec.dataset.ed;
     const info = CLIMA.edicoes.find((e) => e.id === ed);
@@ -172,6 +259,7 @@
     k('uv').textContent = fmt(mx('uv_hi'), 1);
     k('raj').innerHTML = ''; k('raj').append(`${faixa(mn('raj_lo'), mx('raj_hi'))}`); k('raj').appendChild(Object.assign(document.createElement('small'), { textContent: ' km/h' }));
     k('raj-nota').textContent = classeFaixa(mn('raj_lo'), mx('raj_hi')) + ' na escala de Beaufort';
+    desenharEdicaoAlerta(sec, rows);
     if (!sec.hidden) {
       chartTemp(sec.querySelector('[data-c="temp"]'), rows);
       chartChuva(sec.querySelector('[data-c="chuva"]'), rows);
@@ -253,10 +341,12 @@
       if (!f.narrow) {
         const cx = f.x(r.id) + f.x.bandwidth() / 2;
         g.append('text').attr('class', 'lab').attr('text-anchor', 'middle').attr('x', cx).attr('y', f.y(r.chuva_hi) - (r.chuva_mm != null ? 18 : 6)).text(`${faixa(r.chuva_lo, r.chuva_hi)}%`);
-        if (r.chuva_mm != null) g.append('text').attr('text-anchor', 'middle').attr('x', cx).attr('y', f.y(r.chuva_hi) - 6).text(`${fmt(r.chuva_mm, 1)} mm`);
+        if (r.chuva_mm != null) g.append('text').attr('text-anchor', 'middle').attr('x', cx).attr('y', f.y(r.chuva_hi) - 6)
+          .attr('class', temAlerta(r, 'chuva') ? 'warn' : null).text(`${temAlerta(r, 'chuva') ? '⚠ ' : ''}${fmt(r.chuva_mm, 1)} mm`);
       }
     });
-    hits(f, rows, (r) => [r.dia, [`Chance de chuva: ${faixa(r.chuva_lo, r.chuva_hi)}%`, r.chuva_mm != null ? `Volume previsto: ${fmt(r.chuva_mm, 1)} mm` : 'Mais comum à tarde e à noite']]);
+    hits(f, rows, (r) => [r.dia, [`Chance de chuva: ${faixa(r.chuva_lo, r.chuva_hi)}%`, r.chuva_mm != null ? `Volume previsto: ${fmt(r.chuva_mm, 1)} mm` : 'Mais comum à tarde e à noite']
+      .concat(temAlerta(r, 'chuva') ? ['⚠ Alerta de chuva forte'] : [])]);
   }
 
   function chartUV(el, rows) {
@@ -267,13 +357,17 @@
       const v1 = r.uv_hi, v2 = r.origem === 'previsao' ? r.uv_ceu_aberto : r.uv_nub_hi;
       [['a', v1, 'var(--c-uv)'], ['b', v2, 'var(--c-uv2)']].forEach(([kk, v, c]) => {
         if (v == null) return;
-        g.append('rect').attr('x', f.x(r.id) + sub(kk)).attr('width', sub.bandwidth()).attr('y', f.y(v)).attr('height', f.y(0) - f.y(v)).attr('rx', 3).attr('fill', c);
+        const al = kk === 'a' && temAlerta(r, 'uv');
+        g.append('rect').attr('x', f.x(r.id) + sub(kk)).attr('width', sub.bandwidth()).attr('y', f.y(v)).attr('height', f.y(0) - f.y(v)).attr('rx', 3).attr('fill', c)
+          .attr('stroke', al ? 'var(--red)' : null).attr('stroke-width', al ? 2.5 : null);
       });
+      if (temAlerta(r, 'uv') && !f.narrow) g.append('text').attr('class', 'warn').attr('text-anchor', 'middle')
+        .attr('x', f.x(r.id) + f.x.bandwidth() / 2).attr('y', f.y(r.uv_hi) - 6).text('⚠');
     });
     f.svg.append('line').attr('x1', f.m.l).attr('x2', f.W - f.m.r).attr('y1', f.y(11)).attr('y2', f.y(11)).attr('stroke', 'var(--red)').attr('stroke-dasharray', '5 4').attr('stroke-width', 1.5);
     const lb = f.svg.append('text').attr('x', f.m.l + 4).attr('y', f.y(16) + 4).attr('fill', 'var(--red)').text('— — UV 11+ = extremo');
     hits(f, rows, (r) => [r.dia, r.origem === 'previsao'
-      ? [`UV previsto (com nuvens): ${fmt(r.uv_hi, 1)}`, `UV com céu aberto: ${fmt(r.uv_ceu_aberto, 1)}`]
+      ? [`UV previsto (com nuvens): ${fmt(r.uv_hi, 1)}`, `UV com céu aberto: ${fmt(r.uv_ceu_aberto, 1)}`].concat(temAlerta(r, 'uv') ? ['⚠ Alerta de UV extremo'] : [])
       : [`Céu aberto: UV ${faixa(r.uv_lo, r.uv_hi)}`, `Nublado: UV ${faixa(r.uv_nub_lo, r.uv_nub_hi)}`]]);
   }
 
@@ -361,8 +455,9 @@
       const cel = (v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); return td; };
       cel(r.edicao); cel(r.dia + (r.programacao ? ' ★' : ''));
       const t = cel(''); const s = document.createElement('span'); s.className = 'tag ' + r.origem; s.textContent = r.origem === 'previsao' ? 'modelo' : 'estimativa'; t.appendChild(s);
-      cel(faixa(r.tmax_lo, r.tmax_hi)); cel(faixa(r.tmin_lo, r.tmin_hi)); cel(faixa(r.chuva_lo, r.chuva_hi)); cel(r.chuva_mm == null ? '—' : fmt(r.chuva_mm, 1));
-      cel(faixa(r.ur_tarde_lo, r.ur_tarde_hi)); cel(faixa(r.ur_madr_lo, r.ur_madr_hi)); cel(faixa(r.vento_lo, r.vento_hi)); cel(faixa(r.raj_lo, r.raj_hi)); cel(faixa(r.uv_lo, r.uv_hi, 1));
+      const marca = (td, tipo) => { if (temAlerta(r, tipo)) { td.className = 'over'; td.title = 'Alerta: ' + ALERTA[tipo].nome; } };
+      cel(faixa(r.tmax_lo, r.tmax_hi)); cel(faixa(r.tmin_lo, r.tmin_hi)); cel(faixa(r.chuva_lo, r.chuva_hi)); marca(cel(r.chuva_mm == null ? '—' : fmt(r.chuva_mm, 1)), 'chuva');
+      cel(faixa(r.ur_tarde_lo, r.ur_tarde_hi)); cel(faixa(r.ur_madr_lo, r.ur_madr_hi)); cel(faixa(r.vento_lo, r.vento_hi)); marca(cel(faixa(r.raj_lo, r.raj_hi)), 'rajada'); marca(cel(faixa(r.uv_lo, r.uv_hi, 1)), 'uv');
       tb.appendChild(tr);
     });
   }
@@ -389,17 +484,61 @@
   if (location.hash === '#ed-omega') abrir('omega');
 
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => CLIMA && desenharTudo(), 150); });
-  window.addEventListener('beforeprint', () => $$('section.ed').forEach((s) => { s.hidden = false; desenharEdicao(s); }));
-  window.addEventListener('afterprint', () => abrir(($('.tab[aria-selected="true"]') || {}).dataset?.ed || 'alpha'));
+  const soChecklist = () => document.documentElement.classList.contains('imprimir-checklist');
+  window.addEventListener('beforeprint', () => {
+    preencherImpressao();
+    if (soChecklist() || !CLIMA) return;
+    $$('section.ed').forEach((s) => { s.hidden = false; desenharEdicao(s); });
+  });
+  window.addEventListener('afterprint', () => {
+    if (soChecklist()) { document.documentElement.classList.remove('imprimir-checklist'); return; }
+    abrir(($('.tab[aria-selected="true"]') || {}).dataset?.ed || 'alpha');
+  });
 
-  // checklist salvo no aparelho
-  const KEY = 'campori-clima-checklist';
-  const boxes = $$('#check input');
-  try { const s = JSON.parse(localStorage.getItem(KEY) || '[]'); boxes.forEach((b, i) => { b.checked = !!s[i]; }); } catch (e) {}
-  const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(boxes.map((b) => b.checked))); } catch (e) {} };
+  // checklist salvo no aparelho, por item (data-id)
+  const KEY = 'campori-clima-checklist-v2';
+  const KEY_V1 = 'campori-clima-checklist'; // versão antiga: lista de true/false na ordem original
+  const ORDEM_V1 = ['cantil', 'reidratacao', 'protetor', 'chapeu', 'oculos', 'camisetas', 'manga', 'capa', 'toalha', 'muda',
+    'agasalho', 'meias', 'talco', 'repelente', 'lanterna', 'carregador', 'apito', 'lona', 'sacos', 'colirio'];
+  const boxes = $$('#check input[type="checkbox"]');
+  function lerMarcas() {
+    try {
+      const v2 = localStorage.getItem(KEY);
+      if (v2) return JSON.parse(v2) || {};
+      const v1 = JSON.parse(localStorage.getItem(KEY_V1) || '[]');
+      const m = {}; ORDEM_V1.forEach((id, i) => { if (v1[i]) m[id] = true; });
+      return m;
+    } catch (e) { return {}; }
+  }
+  const marcas = lerMarcas();
+  boxes.forEach((b) => { b.checked = !!marcas[b.dataset.id]; });
+  const contar = () => {
+    const n = boxes.filter((b) => b.checked).length;
+    $('#ck-cont').textContent = `${n} de ${boxes.length} itens separados.`;
+    return n;
+  };
+  const salvar = () => {
+    const m = {}; boxes.forEach((b) => { if (b.checked) m[b.dataset.id] = true; });
+    try { localStorage.setItem(KEY, JSON.stringify(m)); localStorage.removeItem(KEY_V1); } catch (e) {}
+    contar();
+  };
+  contar();
   boxes.forEach((b) => b.addEventListener('change', salvar));
   $('#btn-clear').addEventListener('click', () => { boxes.forEach((b) => { b.checked = false; }); salvar(); });
-  $('#btn-print').addEventListener('click', () => window.print());
+
+  // cabeçalho e rodapé que só aparecem no papel
+  function preencherImpressao() {
+    const n = contar();
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    $('#ck-meta').textContent = `${n} de ${boxes.length} itens marcados · impresso em ${hoje}`;
+    $('#ck-url').textContent = location.host + location.pathname.replace(/index\.html$/, '');
+  }
+  // Imprimir: só o checklist, com as marcações atuais, em uma página
+  $('#btn-print').addEventListener('click', () => {
+    document.documentElement.classList.add('imprimir-checklist');
+    preencherImpressao();
+    window.print();
+  });
   $('#btn-share').addEventListener('click', async () => {
     const data = { title: document.title, text: 'Guia do clima e da proteção para o VI Campori DSA 2027', url: location.href.split('#')[0] };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $('#btn-share').textContent = 'Link copiado!'; } } catch (e) {}

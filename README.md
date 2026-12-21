@@ -7,6 +7,14 @@ O site é publicado no GitHub Pages e **se atualiza sozinho**, de dois jeitos:
 1. **Rotina diária (GitHub Actions):** duas vezes por dia, `scripts/atualizar_previsao.py` consulta a API do [Open-Meteo](https://open-meteo.com) e regenera `data/previsao.json`. Os dias que estão a até 16 dias de distância recebem a previsão dos modelos numéricos. Os mais distantes ficam com a estimativa climatológica. Depois a rotina faz commit dos dados e publica o site.
 2. **Ao abrir a página:** o navegador do visitante consulta o Open-Meteo de novo e, se conseguir, atualiza os dias na hora. Se não conseguir, a página usa o JSON da última rotina.
 
+### Alerta de tempo severo
+
+Quando a **previsão de modelo** de algum dia passa de **rajadas acima de 60 km/h**, **UV acima de 11** ou **chuva acima de 30 mm**, a página mostra um alerta em destaque no topo, com os dias e o que fazer em cada caso. Também mostra um aviso dentro da aba da edição e destaca os valores nos gráficos e na tabela. A estimativa climatológica não dispara alerta. A regra existe em `scripts/atualizar_previsao.py` (`calcular_alertas`) e em `assets/app.js` (`alertasDe`), para valer também na atualização ao vivo.
+
+### Checklist
+
+O botão **Imprimir checklist** imprime só o checklist, com as marcações feitas no aparelho, sempre em uma página (A4, Carta, Ofício, A5 ou A6). Já o Ctrl+P / "Imprimir" do navegador continua imprimindo a página inteira.
+
 ## Estrutura
 
 ```
@@ -40,12 +48,12 @@ python -m http.server 8000                      # abra http://localhost:8000
 - **Coordenada do local:** `data/climatologia.json → local.lat/lon`. A atual é aproximada.
 - **Datas das edições:** `data/climatologia.json → edicoes`.
 - **Estimativa climatológica:** `data/climatologia.json → estimativa_base`.
+- **Limites do alerta:** `data/climatologia.json → alertas` (`rajada_kmh`, `uv`, `chuva_mm`).
 - **Horário da rotina:** `cron` em `.github/workflows/atualizar.yml` (em UTC).
 
 ## Próximas melhorias (anotadas, ainda não feitas)
 
 - **Domínio próprio**, se a organização do clube quiser (GitHub Pages aceita domínio personalizado em Settings → Pages → Custom domain).
-- **Alerta em destaque** quando a previsão de algum dia tiver **rajadas acima de 60 km/h**, **UV acima de 11** ou **chuva acima de 30 mm**. Lembrar que o cálculo existe em dois lugares (`scripts/atualizar_previsao.py` e a função `aplicar` em `assets/app.js`).
 - **Logo oficial** só com autorização da organização do Campori.
 
 ## Avisos
