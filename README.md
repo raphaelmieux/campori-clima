@@ -53,7 +53,7 @@ Ficam em `assets/icones/`, com o número da lista original. `N.svg` é a versão
 |---|---|
 | 1 a 5 | Indicadores de cada edição: máxima, mínima, chuva, UV, rajadas |
 | 6 a 13 | Cartões de risco: calor, desidratação, UV, raios, barraca alagada, hipotermia, vento com poeira, mosquitos |
-| 14, 15, 17, 18 | Grupos do checklist: água e calor, sol, barraca e noite, pele e saúde (o 14 também na aba "O que levar") |
+| 14 a 18 | Grupos do checklist: água e calor, sol, chuva e roupa seca (capa de chuva), barraca e noite, pele e saúde (o 14 também na aba "O que levar") |
 | 19a, 19b, 19c | Alertas de rajada, UV e chuva |
 | 20 | Seção "Em emergência" |
 | 21a, 21b | Abas Alpha e Ômega |
@@ -70,7 +70,6 @@ Ficam em `assets/icones/`, com o número da lista original. `N.svg` é a versão
 
 - **Domínio próprio**, se a organização do clube quiser (GitHub Pages aceita domínio personalizado em Settings → Pages → Custom domain).
 - **Logo oficial** só com autorização da organização do Campori.
-- **Ícone de capa de chuva** para o grupo "Chuva e roupa seca" do checklist (o 16, guarda-chuva, não foi usado porque a página recomenda capa, não guarda-chuva, em temporal com raios).
 
 ## Avisos
 
