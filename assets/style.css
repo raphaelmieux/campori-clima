@@ -224,6 +224,46 @@ footer .foot-logo { position: absolute; left: 0; top: .2rem; width: 46px; height
   @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
 @page { margin: 12mm; }
+/* hora a hora (hoje e amanhã) */
+.horas { margin-top: 1.6rem; }
+.horas h2 { margin-bottom: .2rem; }
+.horas-dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .9rem; }
+.hora-dia h3 small { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: .8rem; color: var(--ink-2); font-weight: 400; }
+.hr-resumo { list-style: none; margin: .5rem 0 .6rem; padding: 0; display: grid; gap: .3rem; font-size: .9rem; }
+.hr-resumo li { display: flex; align-items: flex-start; gap: .45rem; }
+.hr-ic { width: 20px; height: 20px; flex: none; }
+.chart-horas { min-height: 0; }
+.chart .pn { fill: var(--ink); font-weight: 500; font-size: 11.5px; }
+.chart .lim { font-size: 10px; }
+/* selo de confiança */
+.conf { display: inline-block; font-size: .68rem; padding: .05rem .4rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.conf.alta { color: var(--teal-700); }
+.conf.media { color: #7a5b00; }
+.conf.baixa { color: var(--red); }
+.conf.passou { color: var(--ink-2); }
+/* avisos oficiais */
+.avisos-tit { margin: 1.4rem 0 .6rem; }
+.avisos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .9rem; }
+.aviso b { display: block; font-family: var(--f-title); text-transform: uppercase; letter-spacing: .03em; color: var(--teal-800); margin-bottom: .3rem; }
+.aviso p { margin: 0 0 .6rem; }
+.aviso .btn { display: inline-block; text-decoration: none; background: var(--teal-800); color: #fff; }
+.aviso .btn:hover, .aviso .btn:focus-visible { background: var(--teal-900); }
+/* entenda a previsão */
+.vars { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin-bottom: .9rem; }
+.var b { display: block; color: var(--teal-800); margin-bottom: .25rem; }
+.var p { margin: 0; font-size: .9rem; color: var(--ink-2); }
+.atividade ol { padding-left: 1.2rem; }
+.atividade li { margin-bottom: .35rem; }
+.comp-vazio { background: var(--paper); border-left: 4px solid var(--gold); padding: .6rem .8rem; font-size: .9rem; }
+.cmp-acima { color: var(--red); font-weight: 500; }
+.cmp-abaixo { color: #2f5fb3; font-weight: 500; }
+.cmp-dentro { color: var(--teal-700); font-weight: 500; }
+.bncc { margin-top: 1rem; }
+.bncc summary { font-size: 1rem; }
+.bncc ul { padding-left: 1.1rem; }
+@media (max-width: 860px) { .vars { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .vars { grid-template-columns: 1fr; } }
+
 @media print {
   .tabs, .checklist .acts, .ribbon svg, .tip, .so-tela { display: none !important; }
   section.ed[hidden] { display: block !important; }

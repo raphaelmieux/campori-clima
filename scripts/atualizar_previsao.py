@@ -11,6 +11,7 @@ Somente biblioteca padrao. Uso:
     python scripts/atualizar_previsao.py              # busca no Open-Meteo
     python scripts/atualizar_previsao.py --offline    # so climatologia
     python scripts/atualizar_previsao.py --resposta arquivo.json  # teste com resposta salva
+    python scripts/atualizar_previsao.py --offline --saida /tmp/x.json  # grava em outro arquivo (testes)
 """
 import argparse
 import datetime as dt
@@ -18,6 +19,8 @@ import json
 import pathlib
 import statistics
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -57,12 +60,25 @@ def calcular_alertas(linha, limites):
         ("rajada", linha.get("raj_hi"), limites.get("rajada_kmh")),
         ("uv", linha.get("uv_hi"), limites.get("uv")),
         ("chuva", linha.get("chuva_mm"), limites.get("chuva_mm")),
+        ("calor", linha.get("sens_hi"), limites.get("sensacao_c")),
     ]
-    return [{"tipo": t, "valor": v, "limite": lim}
-            for t, v, lim in regras if v is not None and lim is not None and v > lim]
+    out = [{"tipo": t, "valor": v, "limite": lim}
+           for t, v, lim in regras if v is not None and lim is not None and v > lim]
+    # trovoada: codigo de tempo da OMM a partir do limite (95 = trovoada, 96 e 99 = com granizo)
+    cod, lim = linha.get("codigo"), limites.get("trovoada_codigo")
+    if cod is not None and lim is not None and cod >= lim:
+        out.append({"tipo": "trovoada", "valor": cod, "limite": lim})
+    return out
 
 
-def buscar_open_meteo(lat, lon):
+def dias_passados(clima, hoje):
+    """Quantos dias do evento ja passaram (ate 16): pedidos ao Open-Meteo com past_days,
+    para que os dias vividos guardem o dado do modelo em vez de voltar a estimativa."""
+    inicio = min(dt.date.fromisoformat(e["inicio"]) for e in clima["edicoes"])
+    return max(0, min(16, (hoje - inicio).days))
+
+
+def buscar_open_meteo(lat, lon, past_days=0, tentativas=3, espera=10):
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -73,13 +89,31 @@ def buscar_open_meteo(lat, lon):
             "temperature_2m_max", "temperature_2m_min",
             "precipitation_sum", "precipitation_probability_max",
             "wind_gusts_10m_max", "uv_index_max", "uv_index_clear_sky_max",
+            "apparent_temperature_max", "weather_code",
         ]),
-        "hourly": "relative_humidity_2m,wind_speed_10m",
+        "hourly": "relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability",
     }
+    if past_days:
+        params["past_days"] = past_days
     url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "campori-clima (github actions)"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r), url
+    # ate 3 tentativas em limite de uso (429), erro do servidor (5xx) ou falha de rede,
+    # com espera crescente (10 s, depois 30 s)
+    for n in range(1, tentativas + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r), url
+        except urllib.error.HTTPError as e:
+            if n == tentativas or not (e.code == 429 or e.code >= 500):
+                raise
+            motivo = f"HTTP {e.code}"
+        except (urllib.error.URLError, TimeoutError) as e:
+            if n == tentativas:
+                raise
+            motivo = type(e).__name__
+        pausa = espera * (3 ** (n - 1))
+        print(f"Aviso: tentativa {n} falhou ({motivo}); nova tentativa em {pausa} s.", file=sys.stderr)
+        time.sleep(pausa)
 
 
 def indexar_previsao(resp):
@@ -98,15 +132,24 @@ def indexar_previsao(resp):
             "rajada": v("wind_gusts_10m_max"),
             "uv": v("uv_index_max"),
             "uv_ceu_aberto": v("uv_index_clear_sky_max"),
+            "sens": v("apparent_temperature_max"),
+            "codigo": v("weather_code"),
             "ur": [], "vento": [],
+            "horas": {"t": [None] * 24, "uv": [None] * 24, "p": [None] * 24},
         }
     h = resp.get("hourly", {})
     for i, t in enumerate(h.get("time", [])):
         dia, hora = t[:10], int(t[11:13])
         if dia not in out:
             continue
-        ur = (h.get("relative_humidity_2m") or [None])[i] if i < len(h.get("relative_humidity_2m") or []) else None
-        vt = (h.get("wind_speed_10m") or [None])[i] if i < len(h.get("wind_speed_10m") or []) else None
+        def hv(k):
+            arr = h.get(k) or []
+            return arr[i] if i < len(arr) else None
+        ur, vt = hv("relative_humidity_2m"), hv("wind_speed_10m")
+        horas = out[dia]["horas"]
+        horas["t"][hora] = arred(hv("temperature_2m"))
+        horas["uv"][hora] = arred(hv("uv_index"), 1)
+        horas["p"][hora] = arred(hv("precipitation_probability"))
         if ur is not None:
             out[dia]["ur"].append((hora, ur))
         if vt is not None and 8 <= hora <= 20:  # vento medio no periodo de atividades
@@ -155,9 +198,12 @@ def montar(clima, prev, hoje):
                     "uv_lo": arred(p["uv"], 1), "uv_hi": arred(p["uv"], 1),
                     "uv_nub_lo": None, "uv_nub_hi": None,
                     "uv_ceu_aberto": arred(p["uv_ceu_aberto"], 1),
+                    "sens_hi": arred(p["sens"]),
+                    "codigo": None if p["codigo"] is None else int(p["codigo"]),
                 })
             else:
-                linha.update({"origem": "climatologia", "chuva_mm": None, "uv_ceu_aberto": None})
+                linha.update({"origem": "climatologia", "chuva_mm": None, "uv_ceu_aberto": None,
+                              "sens_hi": None, "codigo": None})
                 linha.update({k: v for k, v in base.items()})
             linha["vento_classe"] = faixa_classe(linha.get("vento_lo"), linha.get("vento_hi"), escala)
             linha["rajada_classe"] = faixa_classe(linha.get("raj_lo"), linha.get("raj_hi"), escala)
@@ -172,6 +218,7 @@ def main():
     ap.add_argument("--offline", action="store_true", help="nao consulta a API; so climatologia")
     ap.add_argument("--resposta", help="usa uma resposta do Open-Meteo salva em arquivo (teste)")
     ap.add_argument("--hoje", help="data de referencia AAAA-MM-DD (teste)")
+    ap.add_argument("--saida", help="arquivo de saida (padrao: data/previsao.json)")
     args = ap.parse_args()
 
     clima = json.loads(CLIMA.read_text(encoding="utf-8"))
@@ -184,7 +231,7 @@ def main():
         prev = indexar_previsao(json.loads(pathlib.Path(args.resposta).read_text(encoding="utf-8")))
     elif not args.offline:
         try:
-            resp, url = buscar_open_meteo(lat, lon)
+            resp, url = buscar_open_meteo(lat, lon, dias_passados(clima, hoje))
             prev = indexar_previsao(resp)
         except Exception as e:  # sem rede ou API fora: mantem climatologia
             erro = f"{type(e).__name__}: {e}"
@@ -193,6 +240,9 @@ def main():
     dias = montar(clima, prev, hoje)
     n_prev = sum(1 for d in dias if d["origem"] == "previsao")
     n_alerta = len({d["data"] for d in dias if d["alertas"]})
+    # hora a hora (temperatura, UV, chance de chuva) dos dias do evento com previsao de modelo
+    datas = {d["data"] for d in dias if d["origem"] == "previsao"}
+    horario = {k: v["horas"] for k, v in sorted(prev.items()) if k in datas and any(x is not None for x in v["horas"]["t"])}
     saida = {
         "gerado_em": agora.isoformat(timespec="minutes"),
         "local": clima["local"],
@@ -202,9 +252,16 @@ def main():
         "dias_com_previsao": n_prev,
         "dias_com_alerta": n_alerta,
         "dias": dias,
+        "horario": horario,
     }
-    SAIDA.write_text(json.dumps(saida, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"OK: {len(dias)} dias, {n_prev} com previsao de modelo, {n_alerta} data(s) com alerta -> {SAIDA.relative_to(RAIZ)}")
+    destino = pathlib.Path(args.saida).resolve() if args.saida else SAIDA
+    texto = json.dumps(saida, ensure_ascii=False, indent=1)
+    # horario em uma linha por dia, para o arquivo nao crescer demais
+    for k, v in horario.items():
+        bloco = json.dumps(v, ensure_ascii=False, indent=1).replace("\n", "\n  ")
+        texto = texto.replace(f'"{k}": {bloco}', f'"{k}": {json.dumps(v, ensure_ascii=False)}')
+    destino.write_text(texto + "\n", encoding="utf-8")
+    print(f"OK: {len(dias)} dias, {n_prev} com previsao de modelo, {n_alerta} data(s) com alerta -> {destino}")
 
 
 if __name__ == "__main__":

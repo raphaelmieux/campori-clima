@@ -5,6 +5,8 @@ on:
     # Todo dia às 05:17 e 17:17 de Brasília (08:17 e 20:17 UTC)
     - cron: "17 8 * * *"
     - cron: "17 20 * * *"
+    # Durante o evento (3 a 18/jan), de 3 em 3 horas. Fica sem efeito no resto do ano.
+    - cron: "47 */3 3-18 1 *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,6 +17,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write # para a rotina se desligar sozinha depois do evento
 
 concurrency:
   group: pages
@@ -67,3 +70,19 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      # Depois do evento: publica uma última vez (com os dias vividos) e desliga a rotina.
+      # Para religar: Actions → Atualizar previsão e publicar → Enable workflow.
+      - name: Desligar a rotina depois do evento
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIM: "2027-01-20"
+        run: |
+          hoje=$(TZ=America/Sao_Paulo date +%F)
+          if [[ "$hoje" > "$FIM" || "$hoje" == "$FIM" ]]; then
+            echo "Evento encerrado ($hoje): desligando a rotina."
+            gh workflow disable atualizar.yml --repo "$GITHUB_REPOSITORY"
+          else
+            echo "Rotina segue ativa até $FIM."
+          fi

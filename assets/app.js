@@ -18,6 +18,18 @@
   const KEY_AO_VIVO = 'campori-clima-ao-vivo';
   const ROTINA_RECENTE_MS = 3 * 3600e3;
   const AO_VIVO_VALIDO_MS = 3600e3;
+  // data de hoje no horário de Brasília (AAAA-MM-DD)
+  const hojeISO = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const difDias = (iso) => Math.round((Date.parse(iso + 'T12:00:00Z') - Date.parse(hojeISO() + 'T12:00:00Z')) / 864e5);
+  // selo de confiança da previsão de modelo: quanto mais longe o dia, menos confiável
+  function confianca(r) {
+    if (r.origem !== 'previsao') return null;
+    const d = difDias(r.data);
+    if (d < 0) return { nivel: 'passou', txt: 'dia que já passou' };
+    if (d <= 3) return { nivel: 'alta', txt: 'confiança alta' };
+    if (d <= 7) return { nivel: 'media', txt: 'confiança média' };
+    return { nivel: 'baixa', txt: 'confiança baixa' };
+  }
 
   // ---------- dados ----------
   async function carregar() {
@@ -64,9 +76,13 @@
   function alertasDe(linha) {
     const lim = CLIMA.alertas;
     if (linha.origem !== 'previsao' || !lim) return [];
-    return [['rajada', linha.raj_hi, lim.rajada_kmh], ['uv', linha.uv_hi, lim.uv], ['chuva', linha.chuva_mm, lim.chuva_mm]]
+    const out = [['rajada', linha.raj_hi, lim.rajada_kmh], ['uv', linha.uv_hi, lim.uv], ['chuva', linha.chuva_mm, lim.chuva_mm], ['calor', linha.sens_hi, lim.sensacao_c]]
       .filter(([, v, l]) => v != null && l != null && v > l)
       .map(([tipo, valor, limite]) => ({ tipo, valor, limite }));
+    // trovoada: código de tempo da OMM a partir do limite (95; 96 e 99 com granizo)
+    if (linha.codigo != null && lim.trovoada_codigo != null && linha.codigo >= lim.trovoada_codigo)
+      out.push({ tipo: 'trovoada', valor: linha.codigo, limite: lim.trovoada_codigo });
+    return out;
   }
   const ALERTA = {
     rajada: { chave: 'rajada_kmh', icone: '19a', nome: 'Rajadas fortes', valor: (v) => `até ${fmt(v)} km/h`, lim: (l) => `acima de ${fmt(l)} km/h`,
@@ -74,17 +90,26 @@
     uv: { chave: 'uv', icone: '19b', nome: 'UV extremo', valor: (v) => `índice ${fmt(v, 1)}`, lim: (l) => `acima de ${fmt(l)}`,
       dica: 'Fique na sombra das 10h às 16h, passe protetor solar a cada 2 horas e use chapéu, óculos e manga longa leve.' },
     chuva: { chave: 'chuva_mm', icone: '19c', nome: 'Chuva forte', valor: (v) => `${fmt(v, 1)} mm`, lim: (l) => `acima de ${fmt(l)} mm`,
-      dica: 'Deixe a barraca em lugar alto, roupas em sacos estanques e a capa de chuva à mão. Ao ouvir trovão, vá para o abrigo.' }
+      dica: 'Deixe a barraca em lugar alto, roupas em sacos estanques e a capa de chuva à mão. Ao ouvir trovão, vá para o abrigo.' },
+    calor: { chave: 'sensacao_c', icone: '6', nome: 'Calor perigoso', valor: (v) => `sensação de ${fmt(v)} °C`, lim: (l) => `sensação acima de ${fmt(l)} °C`,
+      dica: 'Beba água antes da sede, troque atividades puxadas para o começo da manhã ou o fim da tarde e faça pausas na sombra. Tontura, enjoo ou dor de cabeça: chame a equipe de saúde.' },
+    trovoada: { chave: 'trovoada_codigo', icone: '9', nome: 'Trovoada', valor: (v) => (v >= 96 ? 'com chance de granizo' : 'raios previstos'), lim: () => 'previsão de raios',
+      dica: 'Combine com o grupo onde se abrigar antes de a tarde começar. Ao ouvir trovão, saia de áreas abertas, longe de árvores isoladas, tendas e estruturas de metal, e espere 30 minutos após o último trovão.' }
   };
+  const TIPOS_ALERTA = ['calor', 'uv', 'trovoada', 'chuva', 'rajada'];
   const temAlerta = (r, tipo) => (r.alertas || []).some((a) => a.tipo === tipo);
 
   async function atualizarAoVivo() {
     const { lat, lon } = CLIMA.local;
     const q = new URLSearchParams({
       latitude: lat, longitude: lon, timezone: 'America/Sao_Paulo', forecast_days: 16, wind_speed_unit: 'kmh',
-      daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,uv_index_clear_sky_max',
-      hourly: 'relative_humidity_2m,wind_speed_10m'
+      daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,uv_index_clear_sky_max,apparent_temperature_max,weather_code',
+      hourly: 'relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability'
     });
+    // mesmos dias passados que o script pede (dias do evento já vividos, até 16)
+    const inicio = CLIMA.edicoes.map((e) => e.inicio).sort()[0];
+    const passados = Math.max(0, Math.min(16, -difDias(inicio)));
+    if (passados) q.set('past_days', passados);
     // Poupa a API (limite gratuito diário): só consulta se a rotina tiver mais de 3 h
     // e reaproveita no aparelho a última resposta por 1 h.
     const geradoEm = DADOS.gerado_em ? new Date(DADOS.gerado_em).getTime() : 0;
@@ -107,10 +132,12 @@
       if (quando <= geradoEm) return; // a rotina é mais nova que a cópia do aparelho
       const prev = indexar(j);
       let mudou = 0;
+      DADOS.horario = DADOS.horario || {};
       DADOS.dias = DADOS.dias.map((linha) => {
         const p = prev[linha.data];
         if (!p || p.tmax == null) return linha;
         mudou++;
+        if (p.horas.t.some((x) => x != null)) DADOS.horario[linha.data] = p.horas;
         return aplicar(linha, p);
       });
       if (mudou) { ORIGEM_AO_VIVO = new Date(quando); desenharTudo(); }
@@ -123,7 +150,9 @@
       out[dia] = {
         tmax: d.temperature_2m_max?.[i], tmin: d.temperature_2m_min?.[i], chuva_mm: d.precipitation_sum?.[i],
         chuva_prob: d.precipitation_probability_max?.[i], rajada: d.wind_gusts_10m_max?.[i],
-        uv: d.uv_index_max?.[i], uv_ceu_aberto: d.uv_index_clear_sky_max?.[i], ur: [], vento: []
+        uv: d.uv_index_max?.[i], uv_ceu_aberto: d.uv_index_clear_sky_max?.[i],
+        sens: d.apparent_temperature_max?.[i], codigo: d.weather_code?.[i], ur: [], vento: [],
+        horas: { t: Array(24).fill(null), uv: Array(24).fill(null), p: Array(24).fill(null) }
       };
     });
     (h.time || []).forEach((t, i) => {
@@ -132,6 +161,10 @@
       const ur = h.relative_humidity_2m?.[i], vt = h.wind_speed_10m?.[i];
       if (ur != null) out[dia].ur.push([hora, ur]);
       if (vt != null && hora >= 8 && hora <= 20) out[dia].vento.push(vt);
+      const r = (x, n = 0) => (x == null ? null : n ? Math.round(x * 10 ** n) / 10 ** n : Math.round(x));
+      out[dia].horas.t[hora] = r(h.temperature_2m?.[i]);
+      out[dia].horas.uv[hora] = r(h.uv_index?.[i], 1);
+      out[dia].horas.p[hora] = r(h.precipitation_probability?.[i]);
     });
     return out;
   }
@@ -150,7 +183,8 @@
       ur_tarde_lo: tMin.length ? r(Math.min(...tMin)) : null, ur_tarde_hi: tMin.length ? r(Math.min(...tMin)) : null,
       ur_madr_lo: mMax.length ? r(Math.max(...mMax)) : null, ur_madr_hi: mMax.length ? r(Math.max(...mMax)) : null,
       vento_lo: r(vento), vento_hi: r(vento), raj_lo: r(p.rajada), raj_hi: r(p.rajada),
-      uv_lo: r(p.uv, 1), uv_hi: r(p.uv, 1), uv_nub_lo: null, uv_nub_hi: null, uv_ceu_aberto: r(p.uv_ceu_aberto, 1)
+      uv_lo: r(p.uv, 1), uv_hi: r(p.uv, 1), uv_nub_lo: null, uv_nub_hi: null, uv_ceu_aberto: r(p.uv_ceu_aberto, 1),
+      sens_hi: r(p.sens), codigo: p.codigo == null ? null : Math.round(p.codigo)
     });
     o.vento_classe = classeFaixa(o.vento_lo, o.vento_hi);
     o.rajada_classe = classeFaixa(o.raj_lo, o.raj_hi);
@@ -164,6 +198,7 @@
   function desenharTudo() {
     desenharStatus();
     desenharAlerta();
+    desenharHoras();
     $$('section.ed').forEach((sec) => {
       if (!sec.firstElementChild) sec.appendChild($('#tpl-ed').content.cloneNode(true));
       desenharEdicao(sec);
@@ -171,6 +206,7 @@
     desenharCenarios();
     desenharHistorico();
     desenharTabela();
+    desenharComparacao();
     $('#metodo-txt').textContent = CLIMA.estimativa_metodo;
   }
 
@@ -194,17 +230,17 @@
     }
   }
 
-  // dias com alerta, agrupados por data (11/1 está nas duas edições)
+  // dias com alerta de hoje em diante, agrupados por data (11/1 está nas duas edições)
   function diasComAlerta(rows) {
-    const porData = new Map();
-    rows.filter((r) => r.alertas && r.alertas.length).forEach((r) => {
+    const porData = new Map(), hoje = hojeISO();
+    rows.filter((r) => r.alertas && r.alertas.length && r.data >= hoje).forEach((r) => {
       const d = porData.get(r.data) || { data: r.data, dia: r.dia, edicoes: [], alertas: r.alertas };
       if (!d.edicoes.includes(r.edicao)) d.edicoes.push(r.edicao);
       porData.set(r.data, d);
     });
     return [...porData.values()].sort((a, b) => a.data.localeCompare(b.data));
   }
-  // ícones de alerta: assets/icones/19a (rajada), 19b (UV), 19c (chuva); sufixo m = versão mini
+  // ícones de alerta: assets/icones/19a (rajada), 19b (UV), 19c (chuva), 6 (calor), 9 (trovoada); sufixo m = versão mini
   function icone(nome, cls, px) {
     return Object.assign(document.createElement('img'), { src: `assets/icones/${nome}.svg`, alt: '', className: cls, width: px, height: px });
   }
@@ -235,7 +271,7 @@
       li.append(quando, chips); ul.appendChild(li);
     });
     const dicas = $('#alerta-dicas'); dicas.replaceChildren();
-    const tipos = ['rajada', 'uv', 'chuva'].filter((t) => dias.some((d) => d.alertas.some((a) => a.tipo === t)));
+    const tipos = TIPOS_ALERTA.filter((t) => dias.some((d) => d.alertas.some((a) => a.tipo === t)));
     tipos.forEach((t) => {
       const p = document.createElement('p');
       const b = document.createElement('b'); b.textContent = `${ALERTA[t].nome} (${ALERTA[t].lim(CLIMA.alertas[ALERTA[t].chave])}): `;
@@ -300,7 +336,12 @@
     tip.replaceChildren();
     const b = document.createElement('b'); b.textContent = titulo; tip.appendChild(b);
     linhas.forEach((l) => { const d = document.createElement('div'); d.textContent = l; tip.appendChild(d); });
-    if (origem) { const o = document.createElement('div'); o.className = 'o'; o.textContent = origem === 'previsao' ? 'Previsão de modelo' : 'Estimativa climatológica'; tip.appendChild(o); }
+    if (origem) {
+      const o = document.createElement('div'); o.className = 'o';
+      const c = confianca(origem);
+      o.textContent = origem.origem === 'previsao' ? 'Previsão de modelo' + (c ? ' · ' + c.txt : '') : 'Estimativa climatológica';
+      tip.appendChild(o);
+    }
     tip.hidden = false;
     const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
     let x = ev.pageX + pad, y = ev.pageY - h - pad;
@@ -331,7 +372,7 @@
   function hits(f, rows, fn) {
     f.svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => f.x(r.id)).attr('width', f.x.bandwidth())
       .attr('y', f.m.t).attr('height', f.H - f.m.b - f.m.t).attr('fill', 'transparent')
-      .on('pointerenter pointermove', (ev, r) => { const [t, l] = fn(r); tipShow(ev, t, l, r.origem); }).on('pointerleave', tipHide);
+      .on('pointerenter pointermove', (ev, r) => { const [t, l] = fn(r); tipShow(ev, t, l, r); }).on('pointerleave', tipHide);
   }
 
   function chartTemp(el, rows) {
@@ -353,7 +394,9 @@
       if (!f.narrow) f.svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').attr('text-anchor', 'middle')
         .attr('x', cx).attr('y', (r) => f.y(r[k + '_hi']) - 7).text((r) => faixa(r[k + '_lo'], r[k + '_hi']) + '°');
     });
-    hits(f, rows, (r) => [r.dia + (r.programacao ? ' · programação' : ''), [`Máxima: ${faixa(r.tmax_lo, r.tmax_hi)} °C`, `Mínima: ${faixa(r.tmin_lo, r.tmin_hi)} °C`]]);
+    hits(f, rows, (r) => [r.dia + (r.programacao ? ' · programação' : ''), [`Máxima: ${faixa(r.tmax_lo, r.tmax_hi)} °C`, `Mínima: ${faixa(r.tmin_lo, r.tmin_hi)} °C`]
+      .concat(r.sens_hi != null ? [`Sensação térmica máxima: ${fmt(r.sens_hi)} °C`] : [])
+      .concat(temAlerta(r, 'calor') ? ['⚠ Alerta de calor perigoso'] : [])]);
   }
 
   function chartChuva(el, rows) {
@@ -370,7 +413,8 @@
       }
     });
     hits(f, rows, (r) => [r.dia, [`Chance de chuva: ${faixa(r.chuva_lo, r.chuva_hi)}%`, r.chuva_mm != null ? `Volume previsto: ${fmt(r.chuva_mm, 1)} mm` : 'Mais comum à tarde e à noite']
-      .concat(temAlerta(r, 'chuva') ? ['⚠ Alerta de chuva forte'] : [])]);
+      .concat(temAlerta(r, 'chuva') ? ['⚠ Alerta de chuva forte'] : [])
+      .concat(temAlerta(r, 'trovoada') ? ['⚠ Trovoada prevista' + (r.codigo >= 96 ? ', com chance de granizo' : '')] : [])]);
   }
 
   function chartUV(el, rows) {
@@ -479,9 +523,145 @@
       const cel = (v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); return td; };
       cel(r.edicao); cel(r.dia + (r.programacao ? ' ★' : ''));
       const t = cel(''); const s = document.createElement('span'); s.className = 'tag ' + r.origem; s.textContent = r.origem === 'previsao' ? 'modelo' : 'estimativa'; t.appendChild(s);
+      const c = confianca(r);
+      if (c) { const sl = document.createElement('span'); sl.className = 'conf ' + c.nivel; sl.textContent = c.nivel === 'passou' ? 'já passou' : c.nivel === 'media' ? 'média' : c.nivel; sl.title = c.txt; t.append(' ', sl); }
       const marca = (td, tipo) => { if (temAlerta(r, tipo)) { td.className = 'over'; td.title = 'Alerta: ' + ALERTA[tipo].nome; } };
-      cel(faixa(r.tmax_lo, r.tmax_hi)); cel(faixa(r.tmin_lo, r.tmin_hi)); cel(faixa(r.chuva_lo, r.chuva_hi)); marca(cel(r.chuva_mm == null ? '—' : fmt(r.chuva_mm, 1)), 'chuva');
+      cel(faixa(r.tmax_lo, r.tmax_hi)); marca(cel(r.sens_hi == null ? '—' : fmt(r.sens_hi)), 'calor'); cel(faixa(r.tmin_lo, r.tmin_hi));
+      marca(cel(faixa(r.chuva_lo, r.chuva_hi) + (temAlerta(r, 'trovoada') ? ' ⚡' : '')), 'trovoada'); marca(cel(r.chuva_mm == null ? '—' : fmt(r.chuva_mm, 1)), 'chuva');
       cel(faixa(r.ur_tarde_lo, r.ur_tarde_hi)); cel(faixa(r.ur_madr_lo, r.ur_madr_hi)); cel(faixa(r.vento_lo, r.vento_hi)); marca(cel(faixa(r.raj_lo, r.raj_hi)), 'rajada'); marca(cel(faixa(r.uv_lo, r.uv_hi, 1)), 'uv');
+      tb.appendChild(tr);
+    });
+  }
+
+  // ---------- hora a hora: hoje e amanhã (ou os primeiros dias com previsão, antes do evento) ----------
+  // grupos de horas seguidas que cumprem ok(h): [[ini, fim], ...]
+  function faixasDeHoras(hs, ok) {
+    const out = []; let ini = null;
+    hs.forEach((h, i) => {
+      if (!ok(h)) return;
+      if (ini == null) ini = h;
+      if (i === hs.length - 1 || !ok(hs[i + 1])) { out.push([ini, h]); ini = null; }
+    });
+    return out;
+  }
+  const txtFaixas = (fx) => fx.map(([a, b]) => `${a}h–${b + 1}h`).join(', ');
+
+  function desenharHoras() {
+    const sec = $('#horas');
+    const hz = DADOS.horario || {}, hoje = hojeISO();
+    const dias = Object.keys(hz).filter((d) => d >= hoje).sort().slice(0, 2);
+    sec.hidden = !dias.length;
+    if (!dias.length) return;
+    const ehHoje = dias[0] === hoje;
+    $('#horas-tit').textContent = ehHoje ? 'Hoje e amanhã, hora a hora' : 'Primeiros dias com previsão, hora a hora';
+    $('#horas-sub').textContent = (ehHoje ? '' : 'Durante o Campori, aqui aparecem hoje e amanhã. ')
+      + 'Das 6h às 22h, para encaixar as atividades nas horas mais seguras.';
+    const box = $('#horas-dias'); box.replaceChildren();
+    const graficos = []; // desenhados depois que os cartões estão na grade, com a largura final
+    dias.forEach((iso) => {
+      const H = hz[iso];
+      const linhas = DADOS.dias.filter((r) => r.data === iso);
+      const hs = d3.range(6, 23).filter((h) => H.t[h] != null);
+      if (!hs.length) return;
+      const card = document.createElement('div'); card.className = 'card hora-dia';
+      const h3 = document.createElement('h3');
+      const dd = difDias(iso);
+      h3.textContent = (dd === 0 ? 'Hoje · ' : dd === 1 ? 'Amanhã · ' : '') + linhas[0].dia;
+      const ed = document.createElement('small'); ed.textContent = ' ' + linhas.map((r) => r.edicao).join(' e ');
+      h3.appendChild(ed);
+      const tmax = d3.max(hs, (h) => H.t[h]);
+      const uvmax = d3.max(hs, (h) => H.uv[h] ?? 0), pmax = d3.max(hs, (h) => H.p[h] ?? 0);
+      const quente = faixasDeHoras(hs, (h) => H.t[h] >= tmax - 1);
+      const uv8 = faixasDeHoras(hs, (h) => (H.uv[h] ?? 0) > 8);
+      const chuva = faixasDeHoras(hs, (h) => (H.p[h] ?? 0) >= 50);
+      const boa = faixasDeHoras(hs, (h) => H.t[h] <= tmax - 3 && (H.uv[h] ?? 0) <= 8 && (H.p[h] ?? 0) < 50);
+      const ul = document.createElement('ul'); ul.className = 'hr-resumo';
+      const item = (ic, rot, txt) => {
+        const li = document.createElement('li');
+        const b = document.createElement('b'); b.textContent = rot + ': ';
+        const sp = document.createElement('span'); sp.append(b, txt);
+        if (ic) li.appendChild(icone(ic, 'hr-ic', 20));
+        li.append(sp); ul.appendChild(li);
+      };
+      item('1m', 'Mais quente', `${txtFaixas(quente)} (até ${fmt(tmax)} °C)`);
+      item('4m', 'UV acima de 8', uv8.length ? txtFaixas(uv8) : `nenhuma hora (máximo ${fmt(uvmax, 1)})`);
+      item('3m', 'Chuva mais provável', chuva.length ? `${txtFaixas(chuva)} (até ${fmt(pmax)}%)` : `chance baixa o dia todo (até ${fmt(pmax)}%)`);
+      item('14m', 'Melhor para atividade puxada', boa.length ? txtFaixas(boa) : 'faça pausas frequentes na sombra');
+      const ch = document.createElement('div'); ch.className = 'chart chart-horas';
+      ch.setAttribute('role', 'img');
+      ch.setAttribute('aria-label', `Temperatura, índice UV e chance de chuva hora a hora em ${linhas[0].dia}`);
+      card.append(h3, ul, ch); box.appendChild(card);
+      graficos.push([ch, H, hs]);
+    });
+    graficos.forEach((g) => chartHoras(...g));
+  }
+
+  // três painéis com o mesmo eixo de horas, um eixo vertical por painel
+  function chartHoras(el, H, hs) {
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 460), ph = 62, gap = 28, m = { t: 18, r: 8, b: 22, l: 30 };
+    const Ht = m.t + 3 * ph + 2 * gap + m.b;
+    const x = d3.scaleBand().domain(hs).range([m.l, W - m.r]).padding(0.18);
+    const cx = (h) => x(h) + x.bandwidth() / 2;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', Ht);
+    const topo = (i) => m.t + i * (ph + gap);
+    const painel = (i, nome, y0, y1, ticks) => {
+      const y = d3.scaleLinear().domain([y0, y1]).range([topo(i) + ph, topo(i)]);
+      svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(ticks).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      svg.append('text').attr('class', 'pn').attr('x', m.l).attr('y', topo(i) - 6).text(nome);
+      return y;
+    };
+    // temperatura: linha
+    const tmin = d3.min(hs, (h) => H.t[h]), tmax = d3.max(hs, (h) => H.t[h]);
+    const yt = painel(0, 'Temperatura (°C)', Math.floor(tmin - 1), Math.ceil(tmax + 1), 3);
+    svg.append('path').datum(hs).attr('fill', 'none').attr('stroke', 'var(--c-max)').attr('stroke-width', 2)
+      .attr('d', d3.line().x(cx).y((h) => yt(H.t[h])));
+    const hq = hs.find((h) => H.t[h] === tmax);
+    svg.append('circle').attr('cx', cx(hq)).attr('cy', yt(tmax)).attr('r', 4).attr('fill', 'var(--c-max)').attr('stroke', '#fff').attr('stroke-width', 2);
+    svg.append('text').attr('class', 'lab').attr('x', cx(hq)).attr('y', yt(tmax) - 7).attr('text-anchor', 'middle').text(`${fmt(tmax)}°`);
+    // barras com destaque acima do limite (8 para UV, 50% para chuva)
+    const barras = (i, nome, chave, y1, lim, cor) => {
+      const y = painel(i, nome, 0, y1, 2);
+      svg.append('g').selectAll('rect').data(hs).join('rect')
+        .attr('x', (h) => x(h)).attr('width', x.bandwidth())
+        .attr('y', (h) => y(H[chave][h] ?? 0)).attr('height', (h) => y(0) - y(H[chave][h] ?? 0)).attr('rx', 2)
+        .attr('fill', cor).attr('opacity', (h) => ((H[chave][h] ?? 0) > lim || (chave === 'p' && (H.p[h] ?? 0) >= lim) ? 1 : 0.38));
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(lim)).attr('y2', y(lim))
+        .attr('stroke', 'var(--ink-2, #555)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1);
+      svg.append('text').attr('class', 'lim').attr('x', W - m.r).attr('y', y(lim) - 3).attr('text-anchor', 'end').text(chave === 'p' ? '50%' : 'UV 8');
+    };
+    barras(1, 'Índice UV', 'uv', 14, 8, 'var(--c-uv)');
+    barras(2, 'Chance de chuva (%)', 'p', 100, 50, 'var(--c-chuva)');
+    const narrow = W < 420;
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${topo(2) + ph})`)
+      .call(d3.axisBottom(x).tickValues(hs.filter((h) => h % (narrow ? 4 : 2) === 0)).tickFormat((h) => `${h}h`).tickSizeOuter(0))
+      .call((g) => g.selectAll('line').remove());
+    // passar o dedo ou o mouse: linha vertical e os três valores da hora
+    const guia = svg.append('line').attr('y1', m.t - 4).attr('y2', topo(2) + ph).attr('stroke', 'var(--teal-900)').attr('stroke-width', 1).attr('opacity', 0);
+    svg.append('g').selectAll('rect').data(hs).join('rect')
+      .attr('x', (h) => x(h) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t - 4).attr('height', topo(2) + ph - m.t + 4).attr('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, h) => {
+        guia.attr('x1', cx(h)).attr('x2', cx(h)).attr('opacity', 0.5);
+        tipShow(ev, `${h}h às ${h + 1}h`, [`Temperatura: ${fmt(H.t[h])} °C`, `Índice UV: ${fmt(H.uv[h], 1)}`, `Chance de chuva: ${fmt(H.p[h])}%`]);
+      })
+      .on('pointerleave', () => { guia.attr('opacity', 0); tipHide(); });
+  }
+
+  // ---------- atividade "Entenda a previsão": estimativa feita antes × o que o modelo registrou ----------
+  function desenharComparacao() {
+    const tb = $('#comp tbody'); if (!tb) return;
+    const hoje = hojeISO(), base = CLIMA.estimativa_base, vistos = new Set();
+    const rows = DADOS.dias.filter((r) => r.data < hoje && r.origem === 'previsao' && !vistos.has(r.data) && vistos.add(r.data));
+    $('#comp-vazio').hidden = rows.length > 0;
+    $('#comp-wrap').hidden = !rows.length;
+    tb.replaceChildren();
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      const cel = (v, cls) => { const td = document.createElement('td'); td.textContent = v; if (cls) td.className = cls; tr.appendChild(td); };
+      const pos = r.tmax_hi > base.tmax_hi ? ['acima', 'mais quente que o estimado'] : r.tmax_hi < base.tmax_lo ? ['abaixo', 'mais fresco que o estimado'] : ['dentro', 'dentro da faixa'];
+      cel(r.dia); cel(faixa(base.tmax_lo, base.tmax_hi) + ' °C'); cel(fmt(r.tmax_hi) + ' °C'); cel(pos[1], 'cmp-' + pos[0]);
+      cel(faixa(base.chuva_lo, base.chuva_hi) + '%'); cel(r.chuva_mm == null ? '—' : fmt(r.chuva_mm, 1) + ' mm');
       tb.appendChild(tr);
     });
   }
@@ -578,7 +758,9 @@
       navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
         .then((reg) => document.fonts.ready.then(() => new Promise((ok) => setTimeout(ok, 1500))).then(() => reg)) // fontes chegam depois do load
         .then((reg) => {
-        const urls = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => !u.includes('open-meteo'));
+        // ícones com loading="lazy" ainda não baixados também entram na lista
+        const urls = [...new Set(performance.getEntriesByType('resource').map((e) => e.name)
+          .concat($$('img').map((i) => i.src)))].filter((u) => u && !u.includes('open-meteo'));
         (reg.active || navigator.serviceWorker.controller)?.postMessage({ tipo: 'guardar', urls });
       }).catch(() => {});
     });

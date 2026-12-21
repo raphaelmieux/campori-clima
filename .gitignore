@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 _site/
+node_modules/
+teste/e2e/test-results/
+teste/e2e/playwright-report/

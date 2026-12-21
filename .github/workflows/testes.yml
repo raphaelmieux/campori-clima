@@ -1,0 +1,41 @@
+name: Testes
+
+# Roda a cada envio e pull request. Um envio que quebre o alerta (Python × JS), o checklist
+# em uma página, os ícones, o modo offline ou o limite de consultas ao Open-Meteo falha aqui.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/previsao.json"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: teste/e2e
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: teste/e2e/package-lock.json
+
+      - name: Script sem rede cai na climatologia
+        run: python ../../scripts/atualizar_previsao.py --offline --saida /tmp/previsao.json
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off

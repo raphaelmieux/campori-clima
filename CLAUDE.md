@@ -6,11 +6,12 @@ Este é um site estático: o guia do clima do VI Campori de Desbravadores da DSA
 - Público: desbravadores de 10 a 15 anos, líderes e staff. O texto da página é em português do Brasil e deve ser simples e direto.
 
 ## Regras
-- Não há build: o site é HTML, CSS e JS puros, com d3 v7 via jsDelivr. Mantenha assim.
+- Não há build: o site é HTML, CSS e JS puros, com d3 7.9.0 via jsDelivr, fixado com hash SRI. Mantenha assim; ao trocar a versão, recalcule o `integrity`.
 - `data/previsao.json` é gerado por `scripts/atualizar_previsao.py`. Não edite esse arquivo à mão.
 - O script usa só a biblioteca padrão do Python e não pode quebrar sem rede: nesse caso ele cai na climatologia.
 - O mesmo cálculo de previsão existe em `assets/app.js` (função `aplicar`) para a atualização ao vivo. Se mudar um, mude o outro.
-- O alerta de tempo severo segue a mesma regra: `calcular_alertas` no script e `alertasDe` no JS, com limites em `data/climatologia.json → alertas`. Só a previsão de modelo dispara alerta.
+- O alerta de tempo severo segue a mesma regra: `calcular_alertas` no script e `alertasDe` no JS, com limites em `data/climatologia.json → alertas` (rajada, UV, chuva, sensação térmica e trovoada por código de tempo ≥ 95). Só a previsão de modelo dispara alerta. Campos pedidos ao Open-Meteo (`daily`, `hourly`, `past_days`) também são iguais nos dois.
+- `previsao.json → horario` guarda temperatura, UV e chance de chuva hora a hora dos dias com previsão; alimenta a seção "Hoje e amanhã".
 - O checklist é salvo por item (`data-id`) no `localStorage`. Ao mudar itens, mantenha os ids existentes. O botão "Imprimir checklist" precisa caber sempre em uma página.
 - Identidade visual inspirada em camporidsa.org: verde-petróleo `#004b49`/`#001d1f`, dourado `#ffc107`, vermelho `#a61616`, títulos em Fjalla One maiúsculos e corpo em Roboto. Não use o logo oficial sem autorização.
 - O emblema do guia é `assets/logo.svg` (original: escudo verde com borda dourada, nuvem, sol e gotas). Ícones novos devem seguir esse estilo.
@@ -20,6 +21,8 @@ Este é um site estático: o guia do clima do VI Campori de Desbravadores da DSA
 - `assets/og-imagem.png` (1200×630) é a prévia de compartilhamento. Se o título ou as datas mudarem, gere a imagem de novo.
 - Funções trigonométricas, se aparecerem, usam a notação internacional (sin, cos, tan).
 - Orientações de saúde são gerais (prevenção e sinais de alerta). Não inclua dosagem de medicamentos.
+- Testes em `teste/e2e/` (Playwright, rodam no Actions a cada envio). Mudou alerta, checklist, ícones, offline ou consulta à API? Rode `cd teste/e2e && npm test` e ajuste os testes junto.
+- A rotina se desliga sozinha a partir de `FIM` (20/1/2027) no workflow.
 
 ## Testes rápidos
 - `python scripts/atualizar_previsao.py --offline`, depois `python -m http.server`, e abra a página.

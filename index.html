@@ -23,7 +23,9 @@
 <meta name="apple-mobile-web-app-title" content="Clima Campori">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="https://fonts.gstatic.com/s/fjallaone/v16/Yq6R-LCAWCX3-6Ky7FAFrOF6kg.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -73,6 +75,12 @@
   </div>
 </div>
 
+<section class="wrap horas" id="horas" hidden aria-labelledby="horas-tit">
+  <h2 id="horas-tit">Hoje e amanhã, hora a hora</h2>
+  <p class="sub" id="horas-sub"></p>
+  <div class="horas-dias" id="horas-dias"></div>
+</section>
+
 <nav class="tabs" aria-label="Escolha a edição"><div class="wrap" role="tablist">
   <button class="tab" role="tab" id="tab-alpha" aria-selected="true" aria-controls="ed-alpha" data-ed="alpha"><img class="tab-ic" src="assets/icones/21a.svg" alt="" width="128" height="128"><span><strong>Edição Alpha</strong><small>4 a 11 de janeiro</small></span></button>
   <button class="tab" role="tab" id="tab-omega" aria-selected="false" aria-controls="ed-omega" data-ed="omega" tabindex="-1"><img class="tab-ic" src="assets/icones/21b.svg" alt="" width="128" height="128"><span><strong>Edição Ômega</strong><small>11 a 18 de janeiro</small></span></button>
@@ -120,54 +128,54 @@
     <p class="sub">Recomendações gerais para desbravadores, líderes e staff. Quem tem condição de saúde específica deve seguir a orientação do seu médico.</p>
     <div class="safety">
       <article class="card risk" style="--rc:#e4572e">
-        <div class="ic"><img class="risk-ic" src="assets/icones/6.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/6.svg" alt="" width="128" height="128"></div>
         <h3>Exaustão térmica, insolação e hipertermia</h3>
         <p class="why">Máximas acima de 32 °C, sol forte e muita atividade ao ar livre.</p>
         <ul><li>Garrafa ou cantil de pelo menos 1 litro, sempre cheio</li><li>Chapéu de aba larga ou boné com proteção de nuca</li><li>Roupa leve, clara e folgada; camiseta que seca rápido</li><li>Toalhinha ou bandana para molhar e pôr na nuca</li><li>Leque ou borrifador de água</li><li>Sombrinha para filas e deslocamentos</li></ul>
         <div class="alert"><div><b>Sinais de alerta:</b> suor intenso, tontura, fraqueza, náusea e dor de cabeça indicam exaustão. Pele quente e seca, confusão ou fala arrastada podem ser insolação: leve para a sombra, refresque e chame a equipe de saúde na hora.</div></div>
       </article>
       <article class="card risk" style="--rc:#087d72">
-        <div class="ic"><img class="risk-ic" src="assets/icones/7.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/7.svg" alt="" width="128" height="128"></div>
         <h3>Sudorese excessiva e desidratação</h3>
         <p class="why">No calor úmido se sua muito, e o suor evapora pouco.</p>
         <ul><li>Água em pequenos goles o dia todo, antes da sede</li><li>Isotônico ou sachê de reidratação oral nos dias mais puxados</li><li>Frutas com bastante água no lanche</li><li>Talco ou creme antiatrito para virilha e pés</li><li>Meias extras e um par de chinelos</li><li>Desodorante e lenços umedecidos</li></ul>
         <div class="alert"><div><b>Dica:</b> urina escura é sinal de que falta água.</div></div>
       </article>
       <article class="card risk" style="--rc:#7b3fa0">
-        <div class="ic"><img class="risk-ic" src="assets/icones/8.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/8.svg" alt="" width="128" height="128"></div>
         <h3>Radiação UV extrema e queimaduras</h3>
         <p class="why">UV 12 a 14 com céu aberto. Mesmo nublado, o UV continua alto.</p>
         <ul><li>Protetor solar FPS 50 ou mais, resistente à água; reaplicar a cada 2 horas e depois de suar ou se molhar</li><li>Protetor labial com FPS</li><li>Óculos de sol com proteção UV</li><li>Camiseta com proteção UV ou manga longa leve</li><li>Hidratante pós-sol</li></ul>
         <div class="alert"><div><b>Horário crítico:</b> das 10h às 16h, busque sombra sempre que puder.</div></div>
       </article>
       <article class="card risk" style="--rc:#d4a017">
-        <div class="ic"><img class="risk-ic" src="assets/icones/9.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/9.svg" alt="" width="128" height="128"></div>
         <h3>Raios e temporais</h3>
         <p class="why">Pancadas de verão vêm com trovoadas, quase sempre à tarde ou à noite.</p>
         <ul><li>Capa de chuva (não guarda-chuva) para circular no temporal</li><li>Lanterna de cabeça com pilhas extras</li><li>Apito, para sinalizar o grupo</li><li>Celular carregado e carregador portátil</li></ul>
         <div class="alert"><div><b>Ao ouvir trovão:</b> saia de áreas abertas, não fique sob árvores isoladas, tendas ou estruturas de metal, e vá ao abrigo indicado pela organização. Espere cerca de 30 minutos após o último trovão.</div></div>
       </article>
       <article class="card risk" style="--rc:#2f7fc1">
-        <div class="ic"><img class="risk-ic" src="assets/icones/10.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/10.svg" alt="" width="128" height="128"></div>
         <h3>Barraca alagada</h3>
         <p class="why">Uma pancada forte pode despejar dezenas de milímetros em menos de uma hora.</p>
         <ul><li>Lona de chão um pouco menor que a base da barraca, para não juntar água por baixo</li><li>Sobreteto bem esticado, estacas extras e martelo</li><li>Sacos estanques ou sacolas plásticas grossas para roupas e documentos</li><li>Isolante ou colchonete que não absorva água</li><li>Pá pequena de camping e corda extra</li><li>Montar em terreno mais alto, longe de valas e da enxurrada</li></ul>
       </article>
       <article class="card risk" style="--rc:#5b6fd6">
-        <div class="ic"><img class="risk-ic" src="assets/icones/11.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/11.svg" alt="" width="128" height="128"></div>
         <h3>Hipotermia leve depois da chuva</h3>
         <p class="why">Risco baixo, mas real para quem dorme molhado: a madrugada fica perto de 21 °C e esfria mais depois de chuva longa.</p>
         <ul><li>Uma muda completa de roupa seca em saco estanque, só para dormir</li><li>Agasalho leve ou corta-vento</li><li>Saco de dormir leve ou lençol com manta fina</li><li>Toalha de microfibra, que seca rápido</li></ul>
         <div class="alert"><div><b>Sinais de alerta:</b> tremor que não para e lábios arroxeados. Troque a roupa molhada e aqueça a pessoa.</div></div>
       </article>
       <article class="card risk" style="--rc:#a0785a">
-        <div class="ic"><img class="risk-ic" src="assets/icones/12.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/12.svg" alt="" width="128" height="128"></div>
         <h3>Vento com poeira</h3>
         <p class="why">Rajadas fortes na chegada dos temporais levantam terra e objetos soltos.</p>
         <ul><li>Óculos de sol ou de proteção</li><li>Bandana ou máscara para nariz e boca</li><li>Colírio lubrificante (soro fisiológico)</li><li>Prendedores e cordas para amarrar lonas e varais</li><li>Recolher objetos leves quando o vento aumentar</li></ul>
       </article>
       <article class="card risk" style="--rc:#6c8f3a">
-        <div class="ic"><img class="risk-ic" src="assets/icones/13.svg" alt="" width="128" height="128"></div>
+        <div class="ic"><img loading="lazy" class="risk-ic" src="assets/icones/13.svg" alt="" width="128" height="128"></div>
         <h3>Mosquitos depois da chuva</h3>
         <p class="why">Calor e água parada favorecem mosquitos, entre eles o da dengue.</p>
         <ul><li>Repelente, reaplicado como indica o rótulo</li><li>Roupa leve de manga longa ao entardecer</li><li>Não deixar copos, lonas ou baldes juntando água</li></ul>
@@ -187,32 +195,32 @@
         </div>
       </div>
       <div id="check" class="ck-grupos">
-        <fieldset class="ck-grupo"><legend><img class="ck-ic so-tela" src="assets/icones/14.svg" alt="" width="128" height="128"><img class="ck-ic so-impressao" src="assets/icones/14m.svg" alt="" width="64" height="64"><span>Água e calor</span></legend><ul>
+        <fieldset class="ck-grupo"><legend><img loading="lazy" class="ck-ic so-tela" src="assets/icones/14.svg" alt="" width="128" height="128"><img loading="lazy" class="ck-ic so-impressao" src="assets/icones/14m.svg" alt="" width="64" height="64"><span>Água e calor</span></legend><ul>
           <li><label><input type="checkbox" data-id="cantil"><span class="box" aria-hidden="true"></span><span>Cantil ou garrafa de 1 litro ou mais</span></label></li>
           <li><label><input type="checkbox" data-id="reidratacao"><span class="box" aria-hidden="true"></span><span>Sachês de reidratação ou isotônico</span></label></li>
           <li><label><input type="checkbox" data-id="camisetas"><span class="box" aria-hidden="true"></span><span>Camisetas leves que secam rápido</span></label></li>
           <li><label><input type="checkbox" data-id="toalha"><span class="box" aria-hidden="true"></span><span>Toalha de microfibra e bandana</span></label></li>
         </ul></fieldset>
-        <fieldset class="ck-grupo"><legend><img class="ck-ic so-tela" src="assets/icones/15.svg" alt="" width="128" height="128"><img class="ck-ic so-impressao" src="assets/icones/15m.svg" alt="" width="64" height="64"><span>Sol</span></legend><ul>
+        <fieldset class="ck-grupo"><legend><img loading="lazy" class="ck-ic so-tela" src="assets/icones/15.svg" alt="" width="128" height="128"><img loading="lazy" class="ck-ic so-impressao" src="assets/icones/15m.svg" alt="" width="64" height="64"><span>Sol</span></legend><ul>
           <li><label><input type="checkbox" data-id="protetor"><span class="box" aria-hidden="true"></span><span>Protetor solar FPS 50+ e protetor labial</span></label></li>
           <li><label><input type="checkbox" data-id="chapeu"><span class="box" aria-hidden="true"></span><span>Chapéu de aba larga ou boné</span></label></li>
           <li><label><input type="checkbox" data-id="oculos"><span class="box" aria-hidden="true"></span><span>Óculos de sol com proteção UV</span></label></li>
           <li><label><input type="checkbox" data-id="manga"><span class="box" aria-hidden="true"></span><span>Manga longa leve ou camisa UV</span></label></li>
         </ul></fieldset>
-        <fieldset class="ck-grupo"><legend><img class="ck-ic so-tela" src="assets/icones/16.svg" alt="" width="128" height="128"><img class="ck-ic so-impressao" src="assets/icones/16m.svg" alt="" width="64" height="64"><span>Chuva e roupa seca</span></legend><ul>
+        <fieldset class="ck-grupo"><legend><img loading="lazy" class="ck-ic so-tela" src="assets/icones/16.svg" alt="" width="128" height="128"><img loading="lazy" class="ck-ic so-impressao" src="assets/icones/16m.svg" alt="" width="64" height="64"><span>Chuva e roupa seca</span></legend><ul>
           <li><label><input type="checkbox" data-id="capa"><span class="box" aria-hidden="true"></span><span>Capa de chuva</span></label></li>
           <li><label><input type="checkbox" data-id="muda"><span class="box" aria-hidden="true"></span><span>Muda de roupa seca em saco estanque</span></label></li>
           <li><label><input type="checkbox" data-id="agasalho"><span class="box" aria-hidden="true"></span><span>Agasalho leve ou corta-vento</span></label></li>
           <li><label><input type="checkbox" data-id="meias"><span class="box" aria-hidden="true"></span><span>Meias extras e chinelo</span></label></li>
           <li><label><input type="checkbox" data-id="sacos"><span class="box" aria-hidden="true"></span><span>Sacos plásticos grossos ou estanques</span></label></li>
         </ul></fieldset>
-        <fieldset class="ck-grupo"><legend><img class="ck-ic so-tela" src="assets/icones/17.svg" alt="" width="128" height="128"><img class="ck-ic so-impressao" src="assets/icones/17m.svg" alt="" width="64" height="64"><span>Barraca e noite</span></legend><ul>
+        <fieldset class="ck-grupo"><legend><img loading="lazy" class="ck-ic so-tela" src="assets/icones/17.svg" alt="" width="128" height="128"><img loading="lazy" class="ck-ic so-impressao" src="assets/icones/17m.svg" alt="" width="64" height="64"><span>Barraca e noite</span></legend><ul>
           <li><label><input type="checkbox" data-id="lona"><span class="box" aria-hidden="true"></span><span>Lona de chão, estacas e corda extras</span></label></li>
           <li><label><input type="checkbox" data-id="lanterna"><span class="box" aria-hidden="true"></span><span>Lanterna de cabeça e pilhas</span></label></li>
           <li><label><input type="checkbox" data-id="carregador"><span class="box" aria-hidden="true"></span><span>Carregador portátil</span></label></li>
           <li><label><input type="checkbox" data-id="apito"><span class="box" aria-hidden="true"></span><span>Apito</span></label></li>
         </ul></fieldset>
-        <fieldset class="ck-grupo"><legend><img class="ck-ic so-tela" src="assets/icones/18.svg" alt="" width="128" height="128"><img class="ck-ic so-impressao" src="assets/icones/18m.svg" alt="" width="64" height="64"><span>Pele e saúde</span></legend><ul>
+        <fieldset class="ck-grupo"><legend><img loading="lazy" class="ck-ic so-tela" src="assets/icones/18.svg" alt="" width="128" height="128"><img loading="lazy" class="ck-ic so-impressao" src="assets/icones/18m.svg" alt="" width="64" height="64"><span>Pele e saúde</span></legend><ul>
           <li><label><input type="checkbox" data-id="talco"><span class="box" aria-hidden="true"></span><span>Talco ou creme antiatrito</span></label></li>
           <li><label><input type="checkbox" data-id="repelente"><span class="box" aria-hidden="true"></span><span>Repelente</span></label></li>
           <li><label><input type="checkbox" data-id="colirio"><span class="box" aria-hidden="true"></span><span>Colírio lubrificante (soro fisiológico)</span></label></li>
@@ -224,9 +232,55 @@
   </div></section>
 
   <section class="block" id="emergencia"><div class="wrap">
-    <h2 class="com-ic"><img class="h2-ic" src="assets/icones/20.svg" alt="" width="128" height="128"><span>Em emergência</span></h2>
+    <h2 class="com-ic"><img loading="lazy" class="h2-ic" src="assets/icones/20.svg" alt="" width="128" height="128"><span>Em emergência</span></h2>
     <p class="sub">Procure primeiro a equipe de saúde e a coordenação do evento. Fora dela:</p>
     <div class="emerg"><div class="card"><b>192</b>SAMU</div><div class="card"><b>193</b>Bombeiros</div><div class="card"><b>199</b>Defesa Civil</div></div>
+    <h3 class="avisos-tit">Avisos oficiais de tempo</h3>
+    <div class="avisos">
+      <div class="card aviso">
+        <b>Alerta da Defesa Civil no celular</b>
+        <p>Mande um SMS com o CEP <strong>14787-400</strong> (Parque do Peão) para <strong>40199</strong>. É grátis. Para parar, mande <em>SAIR 14787400</em>.</p>
+      </div>
+      <div class="card aviso">
+        <b>Avisos do INMET</b>
+        <p>Mapa dos avisos de tempestade, chuva forte e calor em vigor no Brasil.</p>
+        <a class="btn" href="https://alertas2.inmet.gov.br/" target="_blank" rel="noopener">Abrir avisos do INMET</a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block" id="entenda"><div class="wrap">
+    <h2>Entenda a previsão</h2>
+    <p class="sub">Uma atividade para a unidade ou o clube: ler os números do guia, medir o tempo no acampamento e comparar com o que foi previsto.</p>
+    <div class="vars">
+      <div class="card var"><b>Temperatura</b><p>Máxima à tarde e mínima de madrugada, em °C, medidas na sombra a 2 m do chão. No sol, o corpo sente mais.</p></div>
+      <div class="card var"><b>Sensação térmica</b><p>Junta calor, umidade e vento. Com ar úmido o suor evapora pouco, e 33 °C podem parecer 38 °C.</p></div>
+      <div class="card var"><b>Chance de chuva (%)</b><p>Probabilidade de chover no local naquele dia. 60% não é "chove 60% do tempo": é chover em 6 de cada 10 dias assim.</p></div>
+      <div class="card var"><b>Chuva (mm)</b><p>Altura da água num pluviômetro: 1 mm é 1 litro por metro quadrado. 30 mm em uma hora já alaga o chão.</p></div>
+      <div class="card var"><b>Índice UV</b><p>Força da radiação do sol que queima a pele. De 8 a 10 é muito alto, 11 ou mais é extremo, mesmo com nuvens.</p></div>
+      <div class="card var"><b>Por que muda?</b><p>O modelo simula a atmosfera inteira a partir de medições de hoje. Pequenos erros crescem a cada dia, por isso a confiança cai depois de 3 a 7 dias.</p></div>
+    </div>
+    <div class="card atividade">
+      <h3>Atividade: previsto × aconteceu</h3>
+      <ol>
+        <li>Antes de viajar, anote a estimativa do guia para os dias do acampamento (máxima e chance de chuva).</li>
+        <li>No acampamento, meça às 15h a temperatura na sombra e monte um pluviômetro com garrafa PET para medir a chuva do dia.</li>
+        <li>Na volta, compare: em quantos dias a máxima ficou dentro da faixa estimada? Calcule a média da diferença e faça um gráfico de colunas.</li>
+      </ol>
+      <p class="comp-vazio" id="comp-vazio">A partir de 5/1 a tabela abaixo se preenche sozinha, com a estimativa feita antes e o que o modelo registrou em cada dia que já passou.</p>
+      <div class="tw" id="comp-wrap" hidden><table id="comp"><thead><tr><th>Dia</th><th>Máxima estimada</th><th>Máxima registrada</th><th>Resultado</th><th>Chance de chuva estimada</th><th>Chuva registrada</th></tr></thead><tbody></tbody></table></div>
+      <details class="bncc">
+        <summary>Para líderes: ligação com a BNCC</summary>
+        <p>Desbravadores têm de 10 a 15 anos, em geral do 5º ao 9º ano do ensino fundamental. Habilidades que a atividade trabalha:</p>
+        <ul>
+          <li><b>5º ano.</b> Ciências EF05CI02 (ciclo hidrológico e seus efeitos no clima) e Matemática EF05MA24 (interpretar dados em tabelas e gráficos de colunas ou linhas).</li>
+          <li><b>6º ano.</b> Geografia EF06GE03 (circulação geral da atmosfera, tempo atmosférico e padrões climáticos).</li>
+          <li><b>7º ano.</b> Matemática EF07MA35 (média como indicador de tendência e sua relação com a amplitude dos dados).</li>
+          <li><b>8º ano.</b> Ciências EF08CI15 (variáveis da previsão do tempo e simulação de como medi-las) e EF08CI14 (climas regionais e circulação atmosférica); Matemática EF08MA25 (média, moda e mediana e a dispersão dos dados).</li>
+        </ul>
+        <p>Para o 9º ano, a mesma atividade serve para discutir como um gráfico pode induzir a erro de leitura (por exemplo, eixo que não começa no zero).</p>
+      </details>
+    </div>
   </div></section>
 
   <section class="block alt" id="historico"><div class="wrap">
@@ -239,8 +293,8 @@
     <details>
       <summary>Como os números são calculados</summary>
       <p id="metodo-txt"></p>
-      <p>Previsão de modelo: <a href="https://open-meteo.com">Open-Meteo</a>, que combina modelos numéricos globais e regionais. É consultada todo dia por uma rotina automática e também ao abrir esta página. A umidade da tarde é a menor entre 12h e 17h e a da madrugada é a maior entre 0h e 7h. O vento médio é a média entre 8h e 20h, e as rajadas são a máxima do dia.</p>
-      <div class="tw card"><table id="tabela"><thead><tr><th>Edição</th><th>Dia</th><th>Origem</th><th>Máx °C</th><th>Mín °C</th><th>Chuva %</th><th>Chuva mm</th><th>UR tarde %</th><th>UR madr. %</th><th>Vento km/h</th><th>Rajada km/h</th><th>UV</th></tr></thead><tbody></tbody></table></div>
+      <p>Previsão de modelo: <a href="https://open-meteo.com">Open-Meteo</a>, que combina modelos numéricos globais e regionais. É consultada todo dia por uma rotina automática e também ao abrir esta página. A confiança é alta para dias a até 3 dias de distância, média de 4 a 7 e baixa de 8 a 16. Sensação térmica é a máxima do dia (calor + umidade + vento), e ⚡ marca dia com trovoada prevista. A umidade da tarde é a menor entre 12h e 17h e a da madrugada é a maior entre 0h e 7h. O vento médio é a média entre 8h e 20h, e as rajadas são a máxima do dia.</p>
+      <div class="tw card"><table id="tabela"><thead><tr><th>Edição</th><th>Dia</th><th>Origem e confiança</th><th>Máx °C</th><th>Sensação °C</th><th>Mín °C</th><th>Chuva %</th><th>Chuva mm</th><th>UR tarde %</th><th>UR madr. %</th><th>Vento km/h</th><th>Rajada km/h</th><th>UV</th></tr></thead><tbody></tbody></table></div>
     </details>
   </div></section>
 
@@ -265,13 +319,13 @@
 </main>
 
 <footer><div class="wrap">
-  <img class="foot-logo" src="assets/logo.svg" alt="" width="400" height="488">
+  <img loading="lazy" class="foot-logo" src="assets/logo.svg" alt="" width="400" height="488">
   <p><b>Guia não oficial.</b> Feito para ajudar clubes e participantes a se prepararem. Siga sempre as orientações da organização do Campori e da Defesa Civil.</p>
   <p>Dados de previsão: Open-Meteo (CC BY 4.0). Normais: CIIAGRO/INMET. Prognóstico: INMET/CPTEC/Funceme.</p>
 </div></footer>
 
 <div id="tip" class="tip" hidden></div>
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

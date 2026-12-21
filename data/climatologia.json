@@ -1,9 +1,9 @@
 {
  "local": {
   "nome": "Parque do Peão, Barretos (SP)",
-  "lat": -20.53,
-  "lon": -48.57,
-  "nota": "Coordenada aproximada do Parque do Peão; confira e ajuste se quiser."
+  "lat": -20.508,
+  "lon": -48.595,
+  "nota": "Centro do Parque do Peão no OpenStreetMap (conferido em 21/12/2026)."
  },
  "edicoes": [
   {
@@ -47,7 +47,9 @@
   "rajada_kmh": 60,
   "uv": 11,
   "chuva_mm": 30,
-  "nota": "Alerta em destaque quando a previsão de modelo de um dia fica acima destes valores. A estimativa climatológica não dispara alerta."
+  "nota": "Alerta em destaque quando a previsão de modelo de um dia fica acima destes valores. sensacao_c: sensação térmica máxima (39 °C é onde começa a faixa de perigo do índice de calor). trovoada_codigo: código de tempo da OMM a partir do qual há trovoada (95; 96 e 99 com granizo). A estimativa climatológica não dispara alerta.",
+  "sensacao_c": 39,
+  "trovoada_codigo": 95
  },
  "estimativa_metodo": "Normais de janeiro das estações de Barretos (CIIAGRO/INMET, 1993–2020) somadas a até 1 °C pelo prognóstico INMET/CPTEC/Funceme de verão mais quente e chuvoso (El Niño muito forte). Umidade e vento: faixas típicas de janeiro no norte paulista. UV: valores de janeiro do CPTEC e do Copernicus CAMS para a mesma faixa de latitude.",
  "normais": [

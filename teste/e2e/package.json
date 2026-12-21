@@ -1,0 +1,11 @@
+{
+  "name": "campori-clima-testes",
+  "private": true,
+  "description": "Testes de ponta a ponta do Guia do Clima (Playwright)",
+  "scripts": {
+    "test": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
