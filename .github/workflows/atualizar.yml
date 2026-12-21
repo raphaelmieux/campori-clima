@@ -45,10 +45,18 @@ jobs:
             git push
           fi
 
+      # Publica só o site: CLAUDE.md, README, scripts e testes ficam fora do endereço público.
+      # Arquivo novo na raiz do site? Acrescente aqui.
+      - name: Montar a pasta do site
+        run: |
+          mkdir -p _site
+          cp -r index.html manifest.webmanifest sw.js assets data _site/
+          ls -R _site | head -50
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   publicar:
     needs: atualizar

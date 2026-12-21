@@ -15,6 +15,9 @@ Este é um site estático: o guia do clima do VI Campori de Desbravadores da DSA
 - Identidade visual inspirada em camporidsa.org: verde-petróleo `#004b49`/`#001d1f`, dourado `#ffc107`, vermelho `#a61616`, títulos em Fjalla One maiúsculos e corpo em Roboto. Não use o logo oficial sem autorização.
 - O emblema do guia é `assets/logo.svg` (original: escudo verde com borda dourada, nuvem, sol e gotas). Ícones novos devem seguir esse estilo.
 - Ícones em `assets/icones/` (mapa no README). Use `Nm.svg` (mini) abaixo de ~24 px e na impressão. O 16 é uma capa de chuva: não troque por guarda-chuva, a página recomenda capa em temporal com raios.
+- Offline: `sw.js` guarda o site para abrir sem internet. Ao mudar a lista `BASICOS` ou a estratégia de cache, troque `VERSAO`. Arquivo novo na raiz do site também precisa entrar no passo "Montar a pasta do site" do workflow, que publica só `index.html`, `manifest.webmanifest`, `sw.js`, `assets/` e `data/`.
+- A consulta ao vivo ao Open-Meteo só acontece se o JSON da rotina tiver mais de 3 h, e a resposta fica no aparelho por 1 h (`ROTINA_RECENTE_MS` e `AO_VIVO_VALIDO_MS` em `app.js`).
+- `assets/og-imagem.png` (1200×630) é a prévia de compartilhamento. Se o título ou as datas mudarem, gere a imagem de novo.
 - Funções trigonométricas, se aparecerem, usam a notação internacional (sin, cos, tan).
 - Orientações de saúde são gerais (prevenção e sinais de alerta). Não inclua dosagem de medicamentos.
 

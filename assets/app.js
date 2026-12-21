@@ -15,6 +15,9 @@
   let CLIMA = null;
   let DADOS = null; // {gerado_em, dias:[...]}
   let ORIGEM_AO_VIVO = false;
+  const KEY_AO_VIVO = 'campori-clima-ao-vivo';
+  const ROTINA_RECENTE_MS = 3 * 3600e3;
+  const AO_VIVO_VALIDO_MS = 3600e3;
 
   // ---------- dados ----------
   async function carregar() {
@@ -82,13 +85,26 @@
       daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,uv_index_clear_sky_max',
       hourly: 'relative_humidity_2m,wind_speed_10m'
     });
+    // Poupa a API (limite gratuito diário): só consulta se a rotina tiver mais de 3 h
+    // e reaproveita no aparelho a última resposta por 1 h.
+    const geradoEm = DADOS.gerado_em ? new Date(DADOS.gerado_em).getTime() : 0;
+    if (!navigator.onLine || Date.now() - geradoEm < ROTINA_RECENTE_MS) return;
     try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 8000);
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
+      let j = null, quando = 0;
+      try {
+        const c = JSON.parse(localStorage.getItem(KEY_AO_VIVO) || 'null');
+        if (c && c.lat === lat && c.lon === lon && Date.now() - c.t < AO_VIVO_VALIDO_MS) { j = c.j; quando = c.t; }
+      } catch (e) {}
+      if (!j) {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 8000);
+        const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: ctl.signal });
+        clearTimeout(t);
+        if (!r.ok) throw new Error(r.status);
+        j = await r.json(); quando = Date.now();
+        try { localStorage.setItem(KEY_AO_VIVO, JSON.stringify({ t: quando, lat, lon, j })); } catch (e) {}
+      }
+      if (quando <= geradoEm) return; // a rotina é mais nova que a cópia do aparelho
       const prev = indexar(j);
       let mudou = 0;
       DADOS.dias = DADOS.dias.map((linha) => {
@@ -97,7 +113,7 @@
         mudou++;
         return aplicar(linha, p);
       });
-      if (mudou) { ORIGEM_AO_VIVO = new Date(); desenharTudo(); }
+      if (mudou) { ORIGEM_AO_VIVO = new Date(quando); desenharTudo(); }
     } catch (e) { /* sem rede ou API fora: fica com o JSON do dia */ }
   }
 
@@ -162,7 +178,10 @@
     const n = DADOS.dias.filter((d) => d.origem === 'previsao').length;
     const quando = ORIGEM_AO_VIVO || (DADOS.gerado_em ? new Date(DADOS.gerado_em) : null);
     const q = quando ? quando.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-    $('#atualizado').textContent = `Dados de ${q}${ORIGEM_AO_VIVO ? ' (ao vivo)' : ''}`;
+    $('#atualizado').textContent = navigator.onLine
+      ? `Dados de ${q}${ORIGEM_AO_VIVO ? ' (ao vivo)' : ''}`
+      : `Sem internet · dados salvos de ${q}`;
+    $('#atualizado').classList.toggle('offline', !navigator.onLine);
     $('#status-dot').classList.toggle('clima', n === 0);
     if (n === 0) {
       $('#status-main').textContent = 'Ainda é cedo para previsão diária: todos os dias mostram a estimativa climatológica.';
@@ -548,6 +567,22 @@
     const data = { title: document.title, text: 'Guia do clima e da proteção para o VI Campori DSA 2027', url: location.href.split('#')[0] };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $('#btn-share').textContent = 'Link copiado!'; } } catch (e) {}
   });
+
+  // sem internet / de volta: atualiza o aviso do topo
+  window.addEventListener('offline', () => DADOS && desenharStatus());
+  window.addEventListener('online', () => { if (DADOS) { desenharStatus(); atualizarAoVivo(); } });
+
+  // funciona sem internet: registra o service worker e guarda o que esta visita já carregou
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+        .then((reg) => document.fonts.ready.then(() => new Promise((ok) => setTimeout(ok, 1500))).then(() => reg)) // fontes chegam depois do load
+        .then((reg) => {
+        const urls = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => !u.includes('open-meteo'));
+        (reg.active || navigator.serviceWorker.controller)?.postMessage({ tipo: 'guardar', urls });
+      }).catch(() => {});
+    });
+  }
 
   carregar().catch((e) => { $('#status-main').textContent = 'Não foi possível carregar os dados.'; console.error(e); });
 })();

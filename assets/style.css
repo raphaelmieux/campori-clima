@@ -38,6 +38,7 @@ h3 { font-size: 1.15rem; margin: 0 0 .4rem; }
 .topbar b { color: var(--gold); font-weight: 500; }
 .topbar .marca { display: inline-flex; align-items: center; gap: .5rem; }
 .topbar .marca img { width: 18px; height: auto; flex: none; }
+#atualizado.offline { background: var(--gold); color: var(--teal-900); font-weight: 500; padding: .1rem .6rem; border-radius: 999px; }
 .hero { position: relative; color: #fff; overflow: hidden;
   background: radial-gradient(circle at 82% 64%, var(--teal-500), var(--teal-700) 58%); }
 .hero::before { content: ""; position: absolute; inset: 0;
