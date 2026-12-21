@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-21T16:28-03:00",
+ "gerado_em": "2026-12-21T16:51-03:00",
  "local": {
   "nome": "Parque do Peão, Barretos (SP)",
   "lat": -20.53,
@@ -10,6 +10,7 @@
  "url_consulta": "https://api.open-meteo.com/v1/forecast?latitude=-20.53&longitude=-48.57&timezone=America%2FSao_Paulo&forecast_days=16&wind_speed_unit=kmh&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum%2Cprecipitation_probability_max%2Cwind_gusts_10m_max%2Cuv_index_max%2Cuv_index_clear_sky_max&hourly=relative_humidity_2m%2Cwind_speed_10m",
  "erro_consulta": null,
  "dias_com_previsao": 2,
+ "dias_com_alerta": 0,
  "dias": [
   {
    "id": "alpha-2027-01-04",
@@ -41,7 +42,8 @@
    "uv_nub_hi": null,
    "uv_ceu_aberto": 10.0,
    "vento_classe": "Leve",
-   "rajada_classe": "Moderado"
+   "rajada_classe": "Moderado",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-05",
@@ -73,7 +75,8 @@
    "uv_nub_hi": null,
    "uv_ceu_aberto": 9.9,
    "vento_classe": "Leve",
-   "rajada_classe": "Moderado"
+   "rajada_classe": "Moderado",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-06",
@@ -105,7 +108,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-07",
@@ -137,7 +141,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-08",
@@ -169,7 +174,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-09",
@@ -201,7 +207,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-10",
@@ -233,7 +240,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "alpha-2027-01-11",
@@ -265,7 +273,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-11",
@@ -297,7 +306,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-12",
@@ -329,7 +339,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-13",
@@ -361,7 +372,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-14",
@@ -393,7 +405,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-15",
@@ -425,7 +438,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-16",
@@ -457,7 +471,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-17",
@@ -489,7 +504,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   },
   {
    "id": "omega-2027-01-18",
@@ -521,7 +537,8 @@
    "uv_nub_lo": 5,
    "uv_nub_hi": 9,
    "vento_classe": "Leve",
-   "rajada_classe": "Forte a muito forte"
+   "rajada_classe": "Forte a muito forte",
+   "alertas": []
   }
  ]
 }
