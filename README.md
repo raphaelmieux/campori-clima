@@ -66,13 +66,8 @@ Ficam em `assets/icones/`, com o número da lista original. `N.svg` é a versão
 - **Limites do alerta:** `data/climatologia.json → alertas` (`rajada_kmh`, `uv`, `chuva_mm`).
 - **Horário da rotina:** `cron` em `.github/workflows/atualizar.yml` (em UTC).
 
-## Próximas melhorias (anotadas, ainda não feitas)
-
-- **Domínio próprio**, se a organização do clube quiser (GitHub Pages aceita domínio personalizado em Settings → Pages → Custom domain).
-- **Logo oficial** só com autorização da organização do Campori.
-
 ## Avisos
 
-- Este é um guia **não oficial** e não usa o logo do evento. Para usar a marca, peça autorização à organização.
+- Este é um guia **não oficial** e não usa o logo do evento. O endereço fica no domínio do GitHub Pages.
 - Dados de previsão: Open-Meteo, licença CC BY 4.0, para uso não comercial sem chave de API.
 - O GitHub desativa rotinas agendadas em repositórios sem atividade por 60 dias. Aqui os commits diários evitam isso, mas depois do evento a rotina pode ser desligada.
