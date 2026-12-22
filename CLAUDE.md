@@ -12,7 +12,7 @@ Este é um site estático: o guia do clima do VI Campori de Desbravadores da DSA
 - O mesmo cálculo de previsão existe em `assets/app.js` (função `aplicar`) para a atualização ao vivo. Se mudar um, mude o outro.
 - O alerta de tempo severo segue a mesma regra: `calcular_alertas` no script e `alertasDe` no JS, com limites em `data/climatologia.json → alertas` (rajada, UV, chuva, sensação térmica e trovoada por código de tempo ≥ 95). Só a previsão de modelo dispara alerta. Campos pedidos ao Open-Meteo (`daily`, `hourly`, `past_days`) também são iguais nos dois.
 - `previsao.json → horario` guarda temperatura, UV e chance de chuva hora a hora dos dias com previsão; alimenta a seção "Hoje e amanhã".
-- O checklist é salvo por item (`data-id`) no `localStorage`. Ao mudar itens, mantenha os ids existentes. O botão "Imprimir checklist" precisa caber sempre em uma página.
+- O checklist é salvo por item (`data-id`) no `localStorage`. Ao mudar itens, mantenha os ids existentes. O botão "Imprimir checklist" precisa caber sempre em uma página. O "Enviar como imagem" (`imagemChecklist` em `app.js`) lê grupos e itens do HTML: item novo entra sozinho na imagem.
 - Identidade visual inspirada em camporidsa.org: verde-petróleo `#004b49`/`#001d1f`, dourado `#ffc107`, vermelho `#a61616`, títulos em Fjalla One maiúsculos e corpo em Roboto. Não use o logo oficial sem autorização.
 - O emblema do guia é `assets/logo.svg` (original: escudo verde com borda dourada, nuvem, sol e gotas). Ícones novos devem seguir esse estilo.
 - Ícones em `assets/icones/` (mapa no README). Use `Nm.svg` (mini) abaixo de ~24 px e na impressão. O 16 é uma capa de chuva: não troque por guarda-chuva, a página recomenda capa em temporal com raios.

@@ -743,6 +743,107 @@
     preencherImpressao();
     window.print();
   });
+  // ---------- checklist como imagem (PNG 1080 px), para mandar no WhatsApp ----------
+  // Desenhado num canvas com os textos e marcações da página: sem biblioteca extra.
+  const carregarImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  function quebrar(ctx, txt, larg) {
+    const linhas = []; let atual = '';
+    txt.split(' ').forEach((p) => {
+      const t = atual ? atual + ' ' + p : p;
+      if (ctx.measureText(t).width > larg && atual) { linhas.push(atual); atual = p; } else atual = t;
+    });
+    if (atual) linhas.push(atual);
+    return linhas;
+  }
+  async function imagemChecklist() {
+    await Promise.all(['400 40px "Fjalla One"', '400 28px Roboto', '500 28px Roboto'].map((f) => document.fonts.load(f).catch(() => null)));
+    const grupos = $$('#check .ck-grupo').map((fs) => ({
+      nome: fs.querySelector('legend span').textContent,
+      icone: fs.querySelector('img.so-impressao')?.getAttribute('src'),
+      itens: $$('li', fs).map((li) => ({ txt: li.querySelector('label > span:last-child').textContent, ok: li.querySelector('input').checked }))
+    }));
+    const [logo, ...icones] = await Promise.all(['assets/logo.svg', ...grupos.map((g) => g.icone)].map(carregarImg));
+    const W = 1080, P = 56, GAP = 40, COL = (W - 2 * P - GAP) / 2, LH = 36, CX = 44;
+    const cv = document.createElement('canvas'); const ctx = cv.getContext('2d');
+    const T = '"Fjalla One", "Arial Narrow", sans-serif', B = 'Roboto, Arial, sans-serif';
+    // mede cada grupo e distribui em duas colunas de alturas parecidas
+    ctx.font = `400 28px ${B}`;
+    grupos.forEach((g) => {
+      g.linhas = g.itens.map((it) => quebrar(ctx, it.txt, COL - CX));
+      g.h = 64 + g.linhas.reduce((a, l) => a + l.length * LH + 18, 0) + 12;
+    });
+    const cols = [[], []], alt = [0, 0];
+    grupos.forEach((g) => { const c = alt[0] <= alt[1] ? 0 : 1; cols[c].push(g); alt[c] += g.h + 28; });
+    const CAB = 250, ROD = 150;
+    cv.width = W; cv.height = CAB + Math.max(...alt) + ROD;
+    // fundo e cabeçalho verde-petróleo
+    ctx.fillStyle = '#f6f4ee'; ctx.fillRect(0, 0, W, cv.height);
+    ctx.fillStyle = '#004b49'; ctx.fillRect(0, 0, W, CAB - 30);
+    ctx.fillStyle = '#ffc107'; ctx.fillRect(0, CAB - 36, W, 6);
+    if (logo) ctx.drawImage(logo, P, 32, 128, 128 * 488 / 400);
+    const tx = P + 128 + 32;
+    ctx.fillStyle = '#ffc107'; ctx.font = `400 54px ${T}`; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('CHECKLIST DE CLIMA', tx, 92); ctx.fillText('PARA A MOCHILA', tx, 150);
+    ctx.fillStyle = '#ffffff'; ctx.font = `400 24px ${B}`;
+    ctx.fillText('VI Campori DSA 2027 · Parque do Peão, Barretos (SP)', tx, 190);
+    // grupos
+    cols.forEach((col, c) => {
+      let y = CAB + 6; const x = P + c * (COL + GAP);
+      col.forEach((g, gi) => {
+        const ic = icones[grupos.indexOf(g)];
+        if (ic) ctx.drawImage(ic, x, y, 40, 40);
+        ctx.fillStyle = '#004b49'; ctx.font = `400 32px ${T}`; ctx.fillText(g.nome.toUpperCase(), x + 52, y + 32);
+        ctx.fillStyle = '#004b49'; ctx.fillRect(x, y + 50, COL, 3);
+        y += 72;
+        g.itens.forEach((it, k) => {
+          // quadradinho, com ✓ quando marcado
+          ctx.lineWidth = 3; ctx.strokeStyle = '#004b49'; ctx.fillStyle = it.ok ? '#004b49' : '#ffffff';
+          ctx.beginPath(); ctx.roundRect(x, y - 4, 30, 30, 6); ctx.fill(); ctx.stroke();
+          if (it.ok) {
+            ctx.strokeStyle = '#ffc107'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(x + 7, y + 11); ctx.lineTo(x + 13, y + 18); ctx.lineTo(x + 24, y + 4); ctx.stroke();
+          }
+          ctx.fillStyle = '#172220'; ctx.font = `400 28px ${B}`;
+          g.linhas[k].forEach((l, n) => ctx.fillText(l, x + CX, y + 21 + n * LH));
+          y += g.linhas[k].length * LH + 18;
+        });
+        y += 40;
+      });
+    });
+    // rodapé: contagem, data e endereço
+    const n = boxes.filter((b) => b.checked).length;
+    const yr = cv.height - ROD + 30;
+    ctx.fillStyle = '#d9d4c3'; ctx.fillRect(P, yr - 30, W - 2 * P, 2);
+    ctx.fillStyle = '#004b49'; ctx.font = `500 30px ${B}`;
+    ctx.fillText(`${n} de ${boxes.length} itens separados · ${new Date().toLocaleDateString('pt-BR')}`, P, yr + 14);
+    ctx.fillStyle = '#5b6663'; ctx.font = `400 24px ${B}`;
+    ctx.fillText('Guia não oficial do clima: ' + location.host + location.pathname.replace(/index\.html$/, ''), P, yr + 58);
+    return new Promise((ok) => cv.toBlob(ok, 'image/png'));
+  }
+  // a imagem fica pronta antes do toque: no iPhone, o compartilhamento precisa sair logo depois do clique
+  let imgPronta = null, imgVersao = -1, versaoCk = 0;
+  const prepararImg = () => { const v = versaoCk; imagemChecklist().then((b) => { if (v === versaoCk) { imgPronta = b; imgVersao = v; } }).catch(() => {}); };
+  let tPrep; const agendarImg = () => { versaoCk++; clearTimeout(tPrep); tPrep = setTimeout(prepararImg, 300); };
+  boxes.forEach((b) => b.addEventListener('change', agendarImg));
+  $('#btn-clear').addEventListener('click', agendarImg);
+  window.addEventListener('load', () => setTimeout(prepararImg, 800));
+  $('#btn-img').addEventListener('click', async () => {
+    const btn = $('#btn-img'), rotulo = 'Enviar como imagem';
+    try {
+      const blob = imgVersao === versaoCk && imgPronta ? imgPronta : await imagemChecklist();
+      const arq = new File([blob], 'checklist-campori-clima.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+        await navigator.share({ files: [arq], title: 'Checklist de clima · Campori DSA 2027' });
+      } else {
+        // computador: baixa a imagem para anexar no WhatsApp Web
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: arq.name });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        btn.textContent = 'Imagem salva!'; setTimeout(() => { btn.textContent = rotulo; }, 2500);
+      }
+    } catch (e) { if (e && e.name !== 'AbortError') { btn.textContent = 'Não deu certo, tente de novo'; setTimeout(() => { btn.textContent = rotulo; }, 2500); } }
+  });
+
   $('#btn-share').addEventListener('click', async () => {
     const data = { title: document.title, text: 'Guia do clima e da proteção para o VI Campori DSA 2027', url: location.href.split('#')[0] };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $('#btn-share').textContent = 'Link copiado!'; } } catch (e) {}
