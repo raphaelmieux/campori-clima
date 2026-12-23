@@ -1,31 +1,49 @@
-// Hora a hora, selo de confiança, comparação com o que aconteceu e avisos oficiais.
+// Dia a dia (carrossel), selo de confiança, comparação com o que aconteceu e avisos oficiais.
 const { test, expect } = require('@playwright/test');
 const { RESPOSTA, gerar, rotas } = require('./ajuda');
 
 test.use({ serviceWorkers: 'block' });
 
-test('hoje e amanhã, hora a hora, durante o evento', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-01-05T09:00:00-03:00'));
-  await rotas(page, { previsao: gerar(['--resposta', RESPOSTA], '2027-01-05T08:00-03:00') });
+test('dia a dia: carrossel dentro da edição, abre em hoje, e dia passado vira "como foi"', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2027-01-08T09:00:00-03:00'));
+  await rotas(page, { previsao: gerar(['--resposta', RESPOSTA], '2027-01-08T08:00-03:00') });
   await page.goto('/');
-  await expect(page.locator('#horas')).toBeVisible();
-  await expect(page.locator('#horas-tit')).toHaveText('Hoje e amanhã, hora a hora');
-  await expect(page.locator('.hora-dia h3')).toHaveText([/^Hoje · Ter 5\/1/, /^Amanhã · Qua 6\/1/]);
-  await expect(page.locator('.hora-dia').first()).toContainText('Mais quente:');
-  await expect(page.locator('.hora-dia').first()).toContainText('UV acima de 8:');
-  await expect(page.locator('.chart-horas svg')).toHaveCount(2);
+  const alpha = page.locator('#ed-alpha .dias-ed');
+  await expect(alpha).toBeVisible();
+  // datas da Alpha com previsão de modelo (4 a 11/jan); começa no dia de hoje
+  await expect(alpha.locator('.dchip b')).toHaveText(['4/1', '5/1', '6/1', '7/1', '8/1', '9/1', '10/1', '11/1']);
+  await expect(alpha.locator('.dchip[aria-current="true"] b')).toHaveText('8/1');
+  await expect(alpha.locator('.dia-slide.previsto').first().locator('h3')).toContainText('Hoje · Sex 8/1');
+  // dias passados: texto de como foi, sem gráfico hora a hora
+  await expect(alpha.locator('.dia-slide.relato')).toHaveCount(4);
+  await expect(alpha.locator('.relato .chart-horas')).toHaveCount(0);
+  await expect(alpha.locator('.relato[data-data="2027-01-05"] .rel-txt')).toContainText('Choveu 18,5');
+  // datas, setas e deslizar mudam o dia visível
+  await alpha.locator('.dchip[data-data="2027-01-05"]').click();
+  await expect(alpha.locator('.dchip[aria-current="true"] b')).toHaveText('5/1');
+  await alpha.locator('.dnav[data-dir="1"]').click();
+  await expect(alpha.locator('.dchip[aria-current="true"] b')).toHaveText('6/1');
+  await alpha.locator('.dias-trilho').evaluate((t) => t.scrollTo({ left: t.querySelector('[data-data="2027-01-10"]').offsetLeft, behavior: 'instant' }));
+  await expect(alpha.locator('.dchip[aria-current="true"] b')).toHaveText('10/1');
+  // a Ômega tem o próprio carrossel, com os dias dela
+  await page.click('#tab-omega');
+  await expect(page.locator('#ed-omega .dchip b')).toHaveText(['11/1', '12/1', '13/1', '14/1', '15/1', '16/1']);
+  await expect(page.locator('#ed-omega .chart-horas svg').first()).toBeVisible();
 });
 
-test('antes do evento: mostra os primeiros dias com previsão; sem previsão, some', async ({ page }) => {
+test('antes do evento: só previsão; sem previsão de modelo, o carrossel some', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-28T09:00:00-03:00'));
   await rotas(page, { previsao: gerar(['--resposta', RESPOSTA], '2026-12-28T08:00-03:00') });
   await page.goto('/');
-  await expect(page.locator('#horas-tit')).toHaveText('Primeiros dias com previsão, hora a hora');
+  await expect(page.locator('#ed-alpha .dias-ed')).toBeVisible();
+  await expect(page.locator('#ed-alpha .relato')).toHaveCount(0);
+  await expect(page.locator('#ed-alpha .dchip[aria-current="true"] b')).toHaveText('4/1');
   await page.unroute('**/data/previsao.json*');
   await rotas(page, { previsao: gerar(['--offline'], '2026-12-28T08:00-03:00') });
   await page.reload();
   await expect(page.locator('#ed-alpha svg').first()).toBeVisible();
-  await expect(page.locator('#horas')).toBeHidden();
+  await expect(page.locator('#ed-alpha .dias-ed')).toBeHidden();
 });
 
 test('selo de confiança por distância do dia', async ({ page }) => {

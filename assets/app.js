@@ -198,7 +198,6 @@
   function desenharTudo() {
     desenharStatus();
     desenharAlerta();
-    desenharHoras();
     $$('section.ed').forEach((sec) => {
       if (!sec.firstElementChild) sec.appendChild($('#tpl-ed').content.cloneNode(true));
       desenharEdicao(sec);
@@ -326,6 +325,7 @@
       chartUV(sec.querySelector('[data-c="uv"]'), rows);
       chartUR(sec.querySelector('[data-c="ur"]'), rows);
       chartVento(sec.querySelector('[data-c="vento"]'), rows);
+      desenharDiaADia(sec, rows);
     }
   }
 
@@ -533,7 +533,7 @@
     });
   }
 
-  // ---------- hora a hora: hoje e amanhã (ou os primeiros dias com previsão, antes do evento) ----------
+  // ---------- hora a hora ----------
   // grupos de horas seguidas que cumprem ok(h): [[ini, fim], ...]
   function faixasDeHoras(hs, ok) {
     const out = []; let ini = null;
@@ -546,54 +546,155 @@
   }
   const txtFaixas = (fx) => fx.map(([a, b]) => `${a}h–${b + 1}h`).join(', ');
 
-  function desenharHoras() {
-    const sec = $('#horas');
+  // ---------- "Dia a dia" de cada edição: carrossel com os dias que já têm previsão de modelo ----------
+  // Dia que ainda vai acontecer: previsão hora a hora. Dia que já passou: "Como foi", em texto.
+  // código de tempo da OMM → céu, em palavras simples
+  const CEU = (c) => (c == null ? null : c <= 1 ? 'céu limpo' : c === 2 ? 'sol entre nuvens' : c === 3 ? 'céu encoberto'
+    : c <= 48 ? 'nevoeiro' : c <= 57 ? 'garoa' : c <= 67 ? 'chuva' : c <= 79 ? 'chuva' : c <= 86 ? 'pancadas de chuva' : 'trovoada');
+  const nivelUV = (v) => (v == null ? '' : v < 3 ? 'baixo' : v < 6 ? 'moderado' : v < 8 ? 'alto' : v < 11 ? 'muito alto' : 'extremo');
+  const POSICAO = new Map(); // edição → dia visível, para não perder o lugar ao redesenhar
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  function desenharDiaADia(sec, rows) {
+    const box = sec.querySelector('[data-t="dias"]');
     const hz = DADOS.horario || {}, hoje = hojeISO();
-    const dias = Object.keys(hz).filter((d) => d >= hoje).sort().slice(0, 2);
-    sec.hidden = !dias.length;
+    const dias = rows.filter((r) => r.origem === 'previsao' && (r.data < hoje || hz[r.data]));
+    box.hidden = !dias.length;
     if (!dias.length) return;
-    const ehHoje = dias[0] === hoje;
-    $('#horas-tit').textContent = ehHoje ? 'Hoje e amanhã, hora a hora' : 'Primeiros dias com previsão, hora a hora';
-    $('#horas-sub').textContent = (ehHoje ? '' : 'Durante o Campori, aqui aparecem hoje e amanhã. ')
-      + 'Das 6h às 22h, para encaixar as atividades nas horas mais seguras.';
-    const box = $('#horas-dias'); box.replaceChildren();
-    const graficos = []; // desenhados depois que os cartões estão na grade, com a largura final
-    dias.forEach((iso) => {
-      const H = hz[iso];
-      const linhas = DADOS.dias.filter((r) => r.data === iso);
-      const hs = d3.range(6, 23).filter((h) => H.t[h] != null);
-      if (!hs.length) return;
-      const card = document.createElement('div'); card.className = 'card hora-dia';
-      const h3 = document.createElement('h3');
-      const dd = difDias(iso);
-      h3.textContent = (dd === 0 ? 'Hoje · ' : dd === 1 ? 'Amanhã · ' : '') + linhas[0].dia;
-      const ed = document.createElement('small'); ed.textContent = ' ' + linhas.map((r) => r.edicao).join(' e ');
-      h3.appendChild(ed);
-      const tmax = d3.max(hs, (h) => H.t[h]);
-      const uvmax = d3.max(hs, (h) => H.uv[h] ?? 0), pmax = d3.max(hs, (h) => H.p[h] ?? 0);
-      const quente = faixasDeHoras(hs, (h) => H.t[h] >= tmax - 1);
-      const uv8 = faixasDeHoras(hs, (h) => (H.uv[h] ?? 0) > 8);
-      const chuva = faixasDeHoras(hs, (h) => (H.p[h] ?? 0) >= 50);
-      const boa = faixasDeHoras(hs, (h) => H.t[h] <= tmax - 3 && (H.uv[h] ?? 0) <= 8 && (H.p[h] ?? 0) < 50);
-      const ul = document.createElement('ul'); ul.className = 'hr-resumo';
-      const item = (ic, rot, txt) => {
-        const li = document.createElement('li');
-        const b = document.createElement('b'); b.textContent = rot + ': ';
-        const sp = document.createElement('span'); sp.append(b, txt);
-        if (ic) li.appendChild(icone(ic, 'hr-ic', 20));
-        li.append(sp); ul.appendChild(li);
-      };
-      item('1m', 'Mais quente', `${txtFaixas(quente)} (até ${fmt(tmax)} °C)`);
-      item('4m', 'UV acima de 8', uv8.length ? txtFaixas(uv8) : `nenhuma hora (máximo ${fmt(uvmax, 1)})`);
-      item('3m', 'Chuva mais provável', chuva.length ? `${txtFaixas(chuva)} (até ${fmt(pmax)}%)` : `chance baixa o dia todo (até ${fmt(pmax)}%)`);
-      item('14m', 'Melhor para atividade puxada', boa.length ? txtFaixas(boa) : 'faça pausas frequentes na sombra');
-      const ch = document.createElement('div'); ch.className = 'chart chart-horas';
-      ch.setAttribute('role', 'img');
-      ch.setAttribute('aria-label', `Temperatura, índice UV e chance de chuva hora a hora em ${linhas[0].dia}`);
-      card.append(h3, ul, ch); box.appendChild(card);
-      graficos.push([ch, H, hs]);
+    const ed = sec.dataset.ed;
+    const chips = box.querySelector('.dias-chips'), trilho = box.querySelector('.dias-trilho');
+    chips.replaceChildren(); trilho.replaceChildren();
+    const nPass = dias.filter((r) => r.data < hoje).length, nPrev = dias.length - nPass;
+    const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    box.querySelector('.dias-sub').textContent = [
+      nPrev ? pl(nPrev, 'dia com previsão hora a hora', 'dias com previsão hora a hora') : null,
+      nPass ? pl(nPass, 'dia que já passou, com o resumo de como foi', 'dias que já passaram, com o resumo de como foi') : null
+    ].filter(Boolean).join(' · ') + '. Toque numa data ou deslize para o lado.';
+    const graficos = [];
+    dias.forEach((r) => {
+      const passou = r.data < hoje, dd = difDias(r.data);
+      const rot = dd === 0 ? 'Hoje' : dd === 1 ? 'Amanhã' : null;
+      const c = el('button', 'dchip' + (passou ? ' passou' : '') + (r.alertas && r.alertas.length && !passou ? ' al' : ''));
+      c.type = 'button'; c.dataset.data = r.data;
+      c.append(el('b', null, r.curto), el('small', null, passou ? 'como foi' : rot || r.dia.split(' ')[0]));
+      c.setAttribute('aria-label', `${r.dia}${passou ? ', já passou' : rot ? ', ' + rot.toLowerCase() : ''}${c.classList.contains('al') ? ', com alerta' : ''}`);
+      chips.appendChild(c);
+      const slide = el('article', 'card dia-slide ' + (passou ? 'relato' : 'previsto'));
+      slide.dataset.data = r.data;
+      if (passou) montarRelato(slide, r); else { const g = montarPrevisto(slide, r, hz[r.data], rot); if (g) graficos.push(g); }
+      trilho.appendChild(slide);
     });
-    graficos.forEach((g) => chartHoras(...g));
+    ligarCarrossel(box, ed);
+    graficos.forEach((g) => chartHoras(...g)); // depois de tudo no trilho, com a largura final
+    const guardado = POSICAO.get(ed);
+    const alvo = dias.some((d) => d.data === guardado) ? guardado : (dias.find((d) => d.data >= hoje) || dias[dias.length - 1]).data;
+    irPara(box, alvo, false);
+  }
+
+  function montarPrevisto(slide, r, H, rot) {
+    const h3 = el('h3', null, (rot ? rot + ' · ' : '') + r.dia);
+    const cf = confianca(r);
+    if (cf) h3.append(' ', el('span', 'conf ' + cf.nivel, cf.nivel === 'media' ? 'média' : cf.nivel));
+    const ceu = el('p', 'ceu', [CEU(r.codigo), `máxima ${fmt(r.tmax_hi)} °C`, r.sens_hi != null ? `sensação ${fmt(r.sens_hi)} °C` : null, `chuva ${fmt(r.chuva_hi)}%`].filter(Boolean).join(' · '));
+    slide.append(h3, ceu);
+    if (r.alertas && r.alertas.length) { const a = el('div', 'dia-alertas'); r.alertas.forEach((x) => a.appendChild(chip(x))); slide.appendChild(a); }
+    const hs = H ? d3.range(6, 23).filter((h) => H.t[h] != null) : [];
+    if (!hs.length) return null;
+    const tmax = d3.max(hs, (h) => H.t[h]);
+    const uvmax = d3.max(hs, (h) => H.uv[h] ?? 0), pmax = d3.max(hs, (h) => H.p[h] ?? 0);
+    const quente = faixasDeHoras(hs, (h) => H.t[h] >= tmax - 1);
+    const uv8 = faixasDeHoras(hs, (h) => (H.uv[h] ?? 0) > 8);
+    const chuva = faixasDeHoras(hs, (h) => (H.p[h] ?? 0) >= 50);
+    const boa = faixasDeHoras(hs, (h) => H.t[h] <= tmax - 3 && (H.uv[h] ?? 0) <= 8 && (H.p[h] ?? 0) < 50);
+    const ul = el('ul', 'hr-resumo');
+    const item = (ic, rotulo, txt) => {
+      const li = el('li'), sp = el('span');
+      sp.append(el('b', null, rotulo + ': '), txt);
+      li.append(icone(ic, 'hr-ic', 20), sp); ul.appendChild(li);
+    };
+    item('1m', 'Mais quente', `${txtFaixas(quente)} (até ${fmt(tmax)} °C)`);
+    item('4m', 'UV acima de 8', uv8.length ? txtFaixas(uv8) : `nenhuma hora (máximo ${fmt(uvmax, 1)})`);
+    item('3m', 'Chuva mais provável', chuva.length ? `${txtFaixas(chuva)} (até ${fmt(pmax)}%)` : `chance baixa o dia todo (até ${fmt(pmax)}%)`);
+    item('14m', 'Melhor para atividade puxada', boa.length ? txtFaixas(boa) : 'faça pausas frequentes na sombra');
+    const ch = el('div', 'chart chart-horas');
+    ch.setAttribute('role', 'img');
+    ch.setAttribute('aria-label', `Temperatura, índice UV e chance de chuva hora a hora em ${r.dia}`);
+    slide.append(ul, ch);
+    return [ch, H, hs];
+  }
+
+  // dia que já passou: os números do dia e um texto curto de como foi
+  function montarRelato(slide, r) {
+    const h3 = el('h3', null, 'Como foi · ' + r.dia);
+    h3.append(' ', el('span', 'conf passou', 'já passou'));
+    const tiles = el('div', 'rel-tiles');
+    [['Máxima', fmt(r.tmax_hi) + ' °C'], ['Mínima', fmt(r.tmin_hi) + ' °C'], ['Chuva', r.chuva_mm == null ? '—' : fmt(r.chuva_mm, 1) + ' mm'],
+      ['UV máximo', fmt(r.uv_hi, 1)], ['Rajadas', fmt(r.raj_hi) + ' km/h']].forEach(([n, v]) => {
+      const t = el('div', 'rt'); t.append(el('b', null, v), el('small', null, n)); tiles.appendChild(t);
+    });
+    const tm = r.tmax_hi, mm = r.chuva_mm, base = CLIMA.estimativa_base;
+    const C = '\u00a0°C', est = `${faixa(base.tmax_lo, base.tmax_hi)}${C}`; // espaço fixo: o °C não pula de linha
+    const frases = [];
+    const calor = tm >= 34 ? 'Dia muito quente' : tm >= 31 ? 'Dia quente' : tm >= 26 ? 'Dia de calor moderado' : 'Dia ameno';
+    frases.push(`${calor}${CEU(r.codigo) ? ', com ' + CEU(r.codigo) : ''}: máxima de ${fmt(tm)}${C}${r.sens_hi != null ? ` e sensação de ${fmt(r.sens_hi)}${C}` : ''}, e mínima de ${fmt(r.tmin_hi)}${C} de madrugada.`);
+    // a trovoada já aparece na frase do céu; aqui só o volume de chuva
+    if (mm != null) frases.push(mm >= 30 ? `Chuva forte: ${fmt(mm, 1)}\u00a0mm no dia.` : mm >= 5 ? `Choveu ${fmt(mm, 1)}\u00a0mm.` : mm >= 0.5 ? `Pouca chuva: ${fmt(mm, 1)}\u00a0mm.` : 'Não choveu.');
+    if (r.uv_hi != null) frases.push(`O índice UV chegou a ${fmt(r.uv_hi, 1)} (${nivelUV(r.uv_hi)}).`);
+    if (r.raj_hi != null) frases.push(`Rajadas de até ${fmt(r.raj_hi)}\u00a0km/h (${(r.rajada_classe || '').toLowerCase()}).`);
+    if (r.alertas && r.alertas.length) frases.push('Foi dia de alerta: ' + r.alertas.map((a) => (a.tipo === 'uv' ? 'UV extremo' : ALERTA[a.tipo].nome.toLowerCase())).join(', ') + '.');
+    frases.push(tm > base.tmax_hi ? `Ficou mais quente que a estimativa feita antes do evento (${est}).`
+      : tm < base.tmax_lo ? `Ficou mais fresco que a estimativa feita antes do evento (${est}).`
+        : `A máxima ficou dentro da estimativa feita antes do evento (${est}).`);
+    const txt = el('p', 'rel-txt', frases.filter(Boolean).join(' '));
+    const nota = el('p', 'rel-nota');
+    nota.append('Números do modelo para o dia, bem próximos do que aconteceu. Compare com o que a sua unidade mediu em ');
+    nota.appendChild(Object.assign(el('a', null, 'Entenda a previsão'), { href: '#entenda' }));
+    nota.append('.');
+    slide.append(h3, tiles, txt, nota);
+  }
+
+  // navegação do carrossel: datas, setas e deslizar (scroll-snap nativo)
+  function ligarCarrossel(box, ed) {
+    const trilho = box.querySelector('.dias-trilho');
+    const slides = () => $$('.dia-slide', trilho);
+    const atual = () => {
+      const x = trilho.scrollLeft; let melhor = slides()[0];
+      slides().forEach((s) => { if (Math.abs(s.offsetLeft - x) < Math.abs(melhor.offsetLeft - x)) melhor = s; });
+      return melhor;
+    };
+    box._atual = atual;
+    if (box.dataset.ligado) return;
+    box.dataset.ligado = '1';
+    box.querySelector('.dias-chips').addEventListener('click', (e) => { const c = e.target.closest('.dchip'); if (c) irPara(box, c.dataset.data, true); });
+    box.querySelectorAll('.dnav').forEach((b) => b.addEventListener('click', () => {
+      // parte do dia marcado (não da rolagem, que pode estar no meio da animação)
+      const lista = slides(), marcado = POSICAO.get(ed);
+      const i = lista.findIndex((s) => s.dataset.data === marcado) + Number(b.dataset.dir);
+      if (lista[i]) irPara(box, lista[i].dataset.data, true);
+    }));
+    let t; trilho.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => marcar(box, box._atual().dataset.data, ed), 120); }, { passive: true });
+    trilho.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault(); box.querySelector(`.dnav[data-dir="${e.key === 'ArrowRight' ? 1 : -1}"]`).click();
+    });
+  }
+  function irPara(box, data, suave) {
+    const trilho = box.querySelector('.dias-trilho'), s = trilho.querySelector(`.dia-slide[data-data="${data}"]`);
+    if (!s) return;
+    trilho.scrollTo({ left: s.offsetLeft, behavior: suave ? 'smooth' : 'instant' });
+    marcar(box, data, box.closest('section.ed').dataset.ed);
+  }
+  function marcar(box, data, ed) {
+    POSICAO.set(ed, data);
+    const chips = box.querySelector('.dias-chips');
+    $$('.dchip', chips).forEach((c) => {
+      const on = c.dataset.data === data;
+      c.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on) chips.scrollTo({ left: c.offsetLeft - chips.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' });
+    });
+    const trilho = box.querySelector('.dias-trilho');
+    box.querySelector('.dnav[data-dir="-1"]').disabled = trilho.scrollLeft <= 2 && data === $$('.dia-slide', trilho)[0].dataset.data;
+    box.querySelector('.dnav[data-dir="1"]').disabled = trilho.scrollLeft >= trilho.scrollWidth - trilho.clientWidth - 2;
   }
 
   // três painéis com o mesmo eixo de horas, um eixo vertical por painel

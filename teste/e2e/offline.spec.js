@@ -15,7 +15,7 @@ test('abre sem internet depois da primeira visita', async ({ context, page }) =>
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('#atualizado')).toContainText('Sem internet');
-  await expect(page.locator('#ed-alpha svg')).toHaveCount(5);
+  await expect(page.locator('#ed-alpha [data-c] svg')).toHaveCount(5); // os 5 gráficos fixos da edição
   for (let y = 0; y < 20; y++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(60); }
   await page.waitForTimeout(500);
   const quebradas = await page.$$eval('img', (is) => is.filter((i) => i.offsetParent && (!i.complete || i.naturalWidth === 0)).map((i) => i.src));

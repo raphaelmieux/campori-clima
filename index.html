@@ -75,12 +75,6 @@
   </div>
 </div>
 
-<section class="wrap horas" id="horas" hidden aria-labelledby="horas-tit">
-  <h2 id="horas-tit">Hoje e amanhã, hora a hora</h2>
-  <p class="sub" id="horas-sub"></p>
-  <div class="horas-dias" id="horas-dias"></div>
-</section>
-
 <nav class="tabs" aria-label="Escolha a edição"><div class="wrap" role="tablist">
   <button class="tab" role="tab" id="tab-alpha" aria-selected="true" aria-controls="ed-alpha" data-ed="alpha"><img class="tab-ic" src="assets/icones/21a.svg" alt="" width="128" height="128"><span><strong>Edição Alpha</strong><small>4 a 11 de janeiro</small></span></button>
   <button class="tab" role="tab" id="tab-omega" aria-selected="false" aria-controls="ed-omega" data-ed="omega" tabindex="-1"><img class="tab-ic" src="assets/icones/21b.svg" alt="" width="128" height="128"><span><strong>Edição Ômega</strong><small>11 a 18 de janeiro</small></span></button>
@@ -114,6 +108,14 @@
           <div class="legend"><span><i style="background:var(--c-ur-t)"></i>Tarde (mais seca)</span><span><i style="background:var(--c-ur-m)"></i>Madrugada (mais úmida)</span></div></div>
       </div>
       <div class="card" style="margin-top:.9rem"><h3>Vento na escala de Beaufort</h3><div class="chart" data-c="vento" style="min-height:150px" role="img" aria-label="Vento médio e rajadas sobre a escala de Beaufort"></div></div>
+      <div class="dias-ed" data-t="dias" hidden>
+        <div class="dias-cab">
+          <div><h3 class="dias-tit">Dia a dia</h3><p class="dias-sub"></p></div>
+          <div class="dias-nav"><button type="button" class="dnav" data-dir="-1" aria-label="Dia anterior">‹</button><button type="button" class="dnav" data-dir="1" aria-label="Próximo dia">›</button></div>
+        </div>
+        <div class="dias-chips" aria-label="Escolha o dia"></div>
+        <div class="dias-trilho" tabindex="0" aria-label="Dias com previsão: deslize para o lado ou use as setas"></div>
+      </div>
     </div>
   </template>
 

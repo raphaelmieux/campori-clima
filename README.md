@@ -15,9 +15,9 @@ Quem abre o site uma vez com internet passa a ter o guia no aparelho. O `sw.js` 
 
 O link mostra uma prévia com imagem no WhatsApp e nas redes (`assets/og-imagem.png`, 1200×630).
 
-### Hoje e amanhã, hora a hora
+### Dia a dia (carrossel em cada edição)
 
-Durante o evento, a seção mostra temperatura, índice UV e chance de chuva de hoje e amanhã, das 6h às 22h, com um resumo: horas mais quentes, UV acima de 8, chuva mais provável e a melhor janela para atividade puxada. Antes do evento, mostra os primeiros dias que já têm previsão. Sem previsão de modelo, a seção não aparece.
+Dentro de cada edição, abaixo dos gráficos, um carrossel mostra os dias que já têm previsão de modelo. Dá para tocar numa data, usar as setas ou deslizar para o lado; ele abre no dia de hoje. Dia que ainda vai acontecer mostra o céu, o selo de confiança, os alertas e a previsão hora a hora (temperatura, UV e chance de chuva, das 6h às 22h), com as horas mais quentes, as de UV acima de 8, as de chuva provável e a melhor janela para atividade puxada. Dia que já passou vira **Como foi**: os números do dia e um texto curto sobre calor, chuva, UV, vento, alertas e a comparação com a estimativa feita antes do evento. Sem previsão de modelo, o carrossel não aparece.
 
 ### Selo de confiança
 
@@ -83,7 +83,7 @@ Testes automáticos (rodam também no Actions a cada envio):
 cd teste/e2e && npm ci && npx playwright install chromium && npm test
 ```
 
-Eles cobrem: alertas iguais no Python e no JS, checklist impresso em 1 página (A4 a A6), checklist como imagem, nenhuma imagem quebrada, funcionamento offline, limite de consultas ao Open-Meteo, hora a hora, selo de confiança, comparação com os dias passados e avisos oficiais. Usam `scripts/atualizar_previsao.py --saida`, então não mexem em `data/previsao.json`.
+Eles cobrem: alertas iguais no Python e no JS, checklist impresso em 1 página (A4 a A6), checklist como imagem, nenhuma imagem quebrada, funcionamento offline, limite de consultas ao Open-Meteo, carrossel dia a dia, selo de confiança, comparação com os dias passados e avisos oficiais. Usam `scripts/atualizar_previsao.py --saida`, então não mexem em `data/previsao.json`.
 
 ## Ícones
 

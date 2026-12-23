@@ -4,7 +4,7 @@
  * - Open-Meteo: nunca passa por aqui (o app guarda a própria cópia por 1 hora).
  * Ao mudar a lista BASICOS ou a estratégia, troque VERSAO para descartar o cache antigo.
  */
-const VERSAO = 'clima-v3';
+const VERSAO = 'clima-v4';
 const BASICOS = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/style.css', 'assets/app.js', 'assets/logo.svg',
