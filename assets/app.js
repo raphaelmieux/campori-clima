@@ -104,7 +104,7 @@
     const q = new URLSearchParams({
       latitude: lat, longitude: lon, timezone: 'America/Sao_Paulo', forecast_days: 16, wind_speed_unit: 'kmh',
       daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,uv_index_clear_sky_max,apparent_temperature_max,weather_code',
-      hourly: 'relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability'
+      hourly: 'relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation'
     });
     // mesmos dias passados que o script pede (dias do evento já vividos, até 16)
     const inicio = CLIMA.edicoes.map((e) => e.inicio).sort()[0];
@@ -152,7 +152,7 @@
         chuva_prob: d.precipitation_probability_max?.[i], rajada: d.wind_gusts_10m_max?.[i],
         uv: d.uv_index_max?.[i], uv_ceu_aberto: d.uv_index_clear_sky_max?.[i],
         sens: d.apparent_temperature_max?.[i], codigo: d.weather_code?.[i], ur: [], vento: [],
-        horas: { t: Array(24).fill(null), uv: Array(24).fill(null), p: Array(24).fill(null) }
+        horas: { t: Array(24).fill(null), uv: Array(24).fill(null), p: Array(24).fill(null), mm: Array(24).fill(null) }
       };
     });
     (h.time || []).forEach((t, i) => {
@@ -165,6 +165,7 @@
       out[dia].horas.t[hora] = r(h.temperature_2m?.[i]);
       out[dia].horas.uv[hora] = r(h.uv_index?.[i], 1);
       out[dia].horas.p[hora] = r(h.precipitation_probability?.[i]);
+      out[dia].horas.mm[hora] = r(h.precipitation?.[i], 1);
     });
     return out;
   }
@@ -581,7 +582,8 @@
       chips.appendChild(c);
       const slide = el('article', 'card dia-slide ' + (passou ? 'relato' : 'previsto'));
       slide.dataset.data = r.data;
-      if (passou) montarRelato(slide, r); else { const g = montarPrevisto(slide, r, hz[r.data], rot); if (g) graficos.push(g); }
+      const g = passou ? montarRelato(slide, r, hz[r.data]) : montarPrevisto(slide, r, hz[r.data], rot);
+      if (g) graficos.push(g);
       trilho.appendChild(slide);
     });
     ligarCarrossel(box, ed);
@@ -624,7 +626,7 @@
   }
 
   // dia que já passou: os números do dia e um texto curto de como foi
-  function montarRelato(slide, r) {
+  function montarRelato(slide, r, H) {
     const h3 = el('h3', null, 'Como foi · ' + r.dia);
     h3.append(' ', el('span', 'conf passou', 'já passou'));
     const tiles = el('div', 'rel-tiles');
@@ -633,7 +635,7 @@
       const t = el('div', 'rt'); t.append(el('b', null, v), el('small', null, n)); tiles.appendChild(t);
     });
     const tm = r.tmax_hi, mm = r.chuva_mm, base = CLIMA.estimativa_base;
-    const C = '\u00a0°C', est = `${faixa(base.tmax_lo, base.tmax_hi)}${C}`; // espaço fixo: o °C não pula de linha
+    const C = '\u00a0°C', est = `${faixa(base.tmax_lo, base.tmax_hi).replace('–', '\u2060–\u2060')}${C}`; // espaço fixo: o °C não pula de linha
     const frases = [];
     const calor = tm >= 34 ? 'Dia muito quente' : tm >= 31 ? 'Dia quente' : tm >= 26 ? 'Dia de calor moderado' : 'Dia ameno';
     frases.push(`${calor}${CEU(r.codigo) ? ', com ' + CEU(r.codigo) : ''}: máxima de ${fmt(tm)}${C}${r.sens_hi != null ? ` e sensação de ${fmt(r.sens_hi)}${C}` : ''}, e mínima de ${fmt(r.tmin_hi)}${C} de madrugada.`);
@@ -650,7 +652,29 @@
     nota.append('Números do modelo para o dia, bem próximos do que aconteceu. Compare com o que a sua unidade mediu em ');
     nota.appendChild(Object.assign(el('a', null, 'Entenda a previsão'), { href: '#entenda' }));
     nota.append('.');
-    slide.append(h3, tiles, txt, nota);
+    slide.append(h3, tiles, txt);
+    // registro hora a hora do dia, para comparar com o que a unidade anotou
+    const hs = H ? d3.range(6, 23).filter((h) => H.t[h] != null) : [];
+    if (hs.length) {
+      const tmx = d3.max(hs, (h) => H.t[h]), temMM = Array.isArray(H.mm) && H.mm.some((v) => v != null);
+      const ul = el('ul', 'hr-resumo');
+      const item = (ic, rotulo, t) => { const li = el('li'), sp = el('span'); sp.append(el('b', null, rotulo + ': '), t); li.append(icone(ic, 'hr-ic', 20), sp); ul.appendChild(li); };
+      item('1m', 'Horas mais quentes', `${txtFaixas(faixasDeHoras(hs, (h) => H.t[h] >= tmx - 1))} (até ${fmt(tmx)}\u00a0°C)`);
+      const uv8 = faixasDeHoras(hs, (h) => (H.uv[h] ?? 0) > 8);
+      item('4m', 'UV acima de 8', uv8.length ? txtFaixas(uv8) : 'em nenhuma hora');
+      if (temMM) {
+        const ch = faixasDeHoras(hs, (h) => (H.mm[h] ?? 0) >= 0.2);
+        const pico = d3.max(hs, (h) => H.mm[h] ?? 0);
+        item('3m', 'Choveu', ch.length ? `${txtFaixas(ch)} (pico de ${fmt(pico, 1)}\u00a0mm em uma hora)` : 'não choveu entre 6h e 22h');
+      }
+      const ch = el('div', 'chart chart-horas');
+      ch.setAttribute('role', 'img');
+      ch.setAttribute('aria-label', `Registro hora a hora de ${r.dia}: temperatura, índice UV e chuva`);
+      slide.append(el('h4', 'rel-h4', 'Hora a hora'), ul, ch, nota);
+      return [ch, H, hs, true];
+    }
+    slide.appendChild(nota);
+    return null;
   }
 
   // navegação do carrossel: datas, setas e deslizar (scroll-snap nativo)
@@ -698,7 +722,8 @@
   }
 
   // três painéis com o mesmo eixo de horas, um eixo vertical por painel
-  function chartHoras(el, H, hs) {
+  // registro = dia que já passou: o painel de chuva mostra mm por hora (o que caiu), não a chance
+  function chartHoras(el, H, hs, registro = false) {
     el.replaceChildren();
     const W = Math.max(280, el.clientWidth || 460), ph = 62, gap = 28, m = { t: 18, r: 8, b: 22, l: 30 };
     const Ht = m.t + 3 * ph + 2 * gap + m.b;
@@ -722,18 +747,26 @@
     svg.append('circle').attr('cx', cx(hq)).attr('cy', yt(tmax)).attr('r', 4).attr('fill', 'var(--c-max)').attr('stroke', '#fff').attr('stroke-width', 2);
     svg.append('text').attr('class', 'lab').attr('x', cx(hq)).attr('y', yt(tmax) - 7).attr('text-anchor', 'middle').text(`${fmt(tmax)}°`);
     // barras com destaque acima do limite (8 para UV, 50% para chuva)
-    const barras = (i, nome, chave, y1, lim, cor) => {
+    // forte = destaque cheio; o resto mais claro
+    const barras = (i, nome, chave, y1, lim, rotLim, cor, forte) => {
       const y = painel(i, nome, 0, y1, 2);
       svg.append('g').selectAll('rect').data(hs).join('rect')
         .attr('x', (h) => x(h)).attr('width', x.bandwidth())
         .attr('y', (h) => y(H[chave][h] ?? 0)).attr('height', (h) => y(0) - y(H[chave][h] ?? 0)).attr('rx', 2)
-        .attr('fill', cor).attr('opacity', (h) => ((H[chave][h] ?? 0) > lim || (chave === 'p' && (H.p[h] ?? 0) >= lim) ? 1 : 0.38));
-      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(lim)).attr('y2', y(lim))
-        .attr('stroke', 'var(--ink-2, #555)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1);
-      svg.append('text').attr('class', 'lim').attr('x', W - m.r).attr('y', y(lim) - 3).attr('text-anchor', 'end').text(chave === 'p' ? '50%' : 'UV 8');
+        .attr('fill', cor).attr('opacity', (h) => (forte(H[chave][h] ?? 0) ? 1 : 0.38));
+      if (lim <= y1) {
+        svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(lim)).attr('y2', y(lim))
+          .attr('stroke', 'var(--ink-2, #555)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1);
+        svg.append('text').attr('class', 'lim').attr('x', W - m.r).attr('y', y(lim) - 3).attr('text-anchor', 'end').text(rotLim);
+      }
     };
-    barras(1, 'Índice UV', 'uv', 14, 8, 'var(--c-uv)');
-    barras(2, 'Chance de chuva (%)', 'p', 100, 50, 'var(--c-chuva)');
+    barras(1, 'Índice UV', 'uv', 14, 8, 'UV 8', 'var(--c-uv)', (v) => v > 8);
+    const mm = registro && Array.isArray(H.mm) && H.mm.some((v) => v != null);
+    if (mm) {
+      // 10 mm em uma hora já é chuva forte
+      const topoMM = Math.max(12, Math.ceil(d3.max(hs, (h) => H.mm[h] ?? 0) / 5) * 5);
+      barras(2, 'Chuva que caiu (mm por hora)', 'mm', topoMM, 10, '10 mm/h', 'var(--c-chuva)', (v) => v > 0);
+    } else barras(2, 'Chance de chuva (%)', 'p', 100, 50, '50%', 'var(--c-chuva)', (v) => v >= 50);
     const narrow = W < 420;
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${topo(2) + ph})`)
       .call(d3.axisBottom(x).tickValues(hs.filter((h) => h % (narrow ? 4 : 2) === 0)).tickFormat((h) => `${h}h`).tickSizeOuter(0))
@@ -744,7 +777,8 @@
       .attr('x', (h) => x(h) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t - 4).attr('height', topo(2) + ph - m.t + 4).attr('fill', 'transparent')
       .on('pointerenter pointermove', (ev, h) => {
         guia.attr('x1', cx(h)).attr('x2', cx(h)).attr('opacity', 0.5);
-        tipShow(ev, `${h}h às ${h + 1}h`, [`Temperatura: ${fmt(H.t[h])} °C`, `Índice UV: ${fmt(H.uv[h], 1)}`, `Chance de chuva: ${fmt(H.p[h])}%`]);
+        tipShow(ev, `${h}h às ${h + 1}h`, [`Temperatura: ${fmt(H.t[h])} °C`, `Índice UV: ${fmt(H.uv[h], 1)}`,
+          mm ? `Chuva: ${fmt(H.mm[h] ?? 0, 1)} mm` : `Chance de chuva: ${fmt(H.p[h])}%`]);
       })
       .on('pointerleave', () => { guia.attr('opacity', 0); tipHide(); });
   }

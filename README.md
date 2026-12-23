@@ -17,7 +17,7 @@ O link mostra uma prévia com imagem no WhatsApp e nas redes (`assets/og-imagem.
 
 ### Dia a dia (carrossel em cada edição)
 
-Dentro de cada edição, abaixo dos gráficos, um carrossel mostra os dias que já têm previsão de modelo. Dá para tocar numa data, usar as setas ou deslizar para o lado; ele abre no dia de hoje. Dia que ainda vai acontecer mostra o céu, o selo de confiança, os alertas e a previsão hora a hora (temperatura, UV e chance de chuva, das 6h às 22h), com as horas mais quentes, as de UV acima de 8, as de chuva provável e a melhor janela para atividade puxada. Dia que já passou vira **Como foi**: os números do dia e um texto curto sobre calor, chuva, UV, vento, alertas e a comparação com a estimativa feita antes do evento. Sem previsão de modelo, o carrossel não aparece.
+Dentro de cada edição, abaixo dos gráficos, um carrossel mostra os dias que já têm previsão de modelo. Dá para tocar numa data, usar as setas ou deslizar para o lado; ele abre no dia de hoje. Dia que ainda vai acontecer mostra o céu, o selo de confiança, os alertas e a previsão hora a hora (temperatura, UV e chance de chuva, das 6h às 22h), com as horas mais quentes, as de UV acima de 8, as de chuva provável e a melhor janela para atividade puxada. Dia que já passou vira **Como foi**: os números do dia, um texto curto sobre calor, chuva, UV, vento, alertas e a comparação com a estimativa feita antes do evento, e o registro hora a hora (temperatura, UV e a chuva que caiu em cada hora, em mm), bom para comparar com o que a unidade mediu. Sem previsão de modelo, o carrossel não aparece.
 
 ### Selo de confiança
 

@@ -258,7 +258,8 @@ footer .foot-logo { position: absolute; left: 0; top: .2rem; width: 46px; height
 .rt small { font-size: .7rem; color: var(--ink-2); }
 @media (max-width: 520px) { .rel-tiles { grid-template-columns: repeat(3, 1fr); } }
 .rel-txt { line-height: 1.55; margin: 0 0 .6rem; }
-.rel-nota { font-size: .8rem; color: var(--ink-2); margin: 0; }
+.rel-nota { font-size: .8rem; color: var(--ink-2); margin: .4rem 0 0; }
+.rel-h4 { margin: .4rem 0 .2rem; font-family: var(--f-title); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; color: var(--teal-800); font-size: 1rem; }
 .hr-resumo { list-style: none; margin: .5rem 0 .6rem; padding: 0; display: grid; gap: .3rem; font-size: .9rem; }
 .hr-resumo li { display: flex; align-items: flex-start; gap: .45rem; }
 .hr-ic { width: 20px; height: 20px; flex: none; }
