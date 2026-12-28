@@ -47,11 +47,11 @@
   "rajada_kmh": 60,
   "uv": 11,
   "chuva_mm": 30,
-  "nota": "Alerta em destaque quando a previsão de modelo de um dia fica acima destes valores. sensacao_c: sensação térmica máxima (39 °C é onde começa a faixa de perigo do índice de calor). trovoada_codigo: código de tempo da OMM a partir do qual há trovoada (95; 96 e 99 com granizo). A estimativa climatológica não dispara alerta.",
+  "nota": "Alerta em destaque quando a previsão de modelo de um dia fica acima destes valores. sensacao_c: sensação térmica máxima (39 °C é onde começa a faixa de perigo do índice de calor). trovoada_codigo: código de tempo da OMM a partir do qual há trovoada (95; 96 e 99 com granizo). A estimativa climatológica não dispara alerta.",
   "sensacao_c": 39,
   "trovoada_codigo": 95
  },
- "estimativa_metodo": "Normais de janeiro das estações de Barretos (CIIAGRO/INMET, 1993–2020) somadas a até 1 °C pelo prognóstico INMET/CPTEC/Funceme de verão mais quente e chuvoso (El Niño muito forte). Umidade e vento: faixas típicas de janeiro no norte paulista. UV: valores de janeiro do CPTEC e do Copernicus CAMS para a mesma faixa de latitude.",
+ "estimativa_metodo": "Normais de janeiro das estações de Barretos (CIIAGRO/INMET, 1993–2020) somadas a até 1 °C pelo prognóstico INMET/CPTEC/Funceme de verão mais quente e chuvoso (El Niño muito forte). Umidade e vento: faixas típicas de janeiro no norte paulista. UV: valores de janeiro do CPTEC e do Copernicus CAMS para a mesma faixa de latitude.",
  "normais": [
   {
    "id": "tmax",
@@ -79,7 +79,7 @@
   },
   {
    "id": "dias",
-   "variavel": "Dias com chuva ≥ 1 mm",
+   "variavel": "Dias com chuva ≥ 1 mm",
    "valor": 14.3,
    "unidade": "dias",
    "base": "Estações CIIAGRO/INMET, 1993–2020",
@@ -202,7 +202,7 @@
    "beaufort": "0",
    "de_kmh": 0,
    "ate_kmh": 2,
-   "faixa": "< 2 km/h",
+   "faixa": "< 2 km/h",
    "efeito": "Fumaça sobe na vertical",
    "cor": "#cfd8e3"
   },
@@ -211,7 +211,7 @@
    "beaufort": "1–3",
    "de_kmh": 2,
    "ate_kmh": 20,
-   "faixa": "2–19 km/h",
+   "faixa": "2–19 km/h",
    "efeito": "Folhas e bandeirolas se mexem; sente-se no rosto",
    "cor": "#7cc6a4"
   },
@@ -220,7 +220,7 @@
    "beaufort": "4–5",
    "de_kmh": 20,
    "ate_kmh": 39,
-   "faixa": "20–38 km/h",
+   "faixa": "20–38 km/h",
    "efeito": "Levanta poeira e papéis; galhos pequenos balançam",
    "cor": "#f2c14e"
   },
@@ -229,7 +229,7 @@
    "beaufort": "6–7",
    "de_kmh": 39,
    "ate_kmh": 62,
-   "faixa": "39–61 km/h",
+   "faixa": "39–61 km/h",
    "efeito": "Galhos grandes balançam; difícil usar guarda-chuva; tendas leves sofrem",
    "cor": "#f28c38"
   },
@@ -238,7 +238,7 @@
    "beaufort": "8–9",
    "de_kmh": 62,
    "ate_kmh": 89,
-   "faixa": "62–88 km/h",
+   "faixa": "62–88 km/h",
    "efeito": "Quebra galhos; difícil andar contra o vento; danos a estruturas leves",
    "cor": "#d94a2b"
   },
@@ -247,7 +247,7 @@
    "beaufort": "10–12",
    "de_kmh": 89,
    "ate_kmh": 999,
-   "faixa": "≥ 89 km/h",
+   "faixa": "≥ 89 km/h",
    "efeito": "Derruba árvores e destelha; risco a pessoas e estruturas",
    "cor": "#8c0200"
   }
@@ -256,17 +256,17 @@
   {
    "cenario": "Verão clássico (mais provável)",
    "ceu": "Manhã de sol, nuvens à tarde",
-   "tmax": "32–35 °C",
-   "chuva": "Pancadas com trovoadas à tarde/noite, 10–40 mm em pouco tempo",
+   "tmax": "32–35 °C",
+   "chuva": "Pancadas com trovoadas à tarde/noite, 10–40 mm em pouco tempo",
    "ur": "45–55% à tarde",
-   "vento": "Leve; rajadas fortes (40–70 km/h) só durante o temporal",
+   "vento": "Leve; rajadas fortes (40–70 km/h) só durante o temporal",
    "uv": "12–14 · Extremo"
   },
   {
    "cenario": "Episódio de ZCAS",
    "ceu": "Nublado por 2 a 4 dias",
-   "tmax": "25–28 °C",
-   "chuva": "Chuva contínua ou frequente, 20–60 mm/dia",
+   "tmax": "25–28 °C",
+   "chuva": "Chuva contínua ou frequente, 20–60 mm/dia",
    "ur": "75–95% o dia todo",
    "vento": "Leve a moderado, sem rajadas marcantes",
    "uv": "5–9 · Moderado a muito alto"

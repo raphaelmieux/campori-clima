@@ -85,13 +85,13 @@
     return out;
   }
   const ALERTA = {
-    rajada: { chave: 'rajada_kmh', icone: '19a', nome: 'Rajadas fortes', valor: (v) => `até ${fmt(v)} km/h`, lim: (l) => `acima de ${fmt(l)} km/h`,
+    rajada: { chave: 'rajada_kmh', icone: '19a', nome: 'Rajadas fortes', valor: (v) => `até ${fmt(v)}\u00a0km/h`, lim: (l) => `acima de ${fmt(l)}\u00a0km/h`,
       dica: 'Prenda lonas, varais e sobretetos, recolha objetos soltos e fique longe de árvores e estruturas que podem cair.' },
     uv: { chave: 'uv', icone: '19b', nome: 'UV extremo', valor: (v) => `índice ${fmt(v, 1)}`, lim: (l) => `acima de ${fmt(l)}`,
       dica: 'Fique na sombra das 10h às 16h, passe protetor solar a cada 2 horas e use chapéu, óculos e manga longa leve.' },
-    chuva: { chave: 'chuva_mm', icone: '19c', nome: 'Chuva forte', valor: (v) => `${fmt(v, 1)} mm`, lim: (l) => `acima de ${fmt(l)} mm`,
+    chuva: { chave: 'chuva_mm', icone: '19c', nome: 'Chuva forte', valor: (v) => `${fmt(v, 1)}\u00a0mm`, lim: (l) => `acima de ${fmt(l)}\u00a0mm`,
       dica: 'Deixe a barraca em lugar alto, roupas em sacos estanques e a capa de chuva à mão. Ao ouvir trovão, vá para o abrigo.' },
-    calor: { chave: 'sensacao_c', icone: '6', nome: 'Calor perigoso', valor: (v) => `sensação de ${fmt(v)} °C`, lim: (l) => `sensação acima de ${fmt(l)} °C`,
+    calor: { chave: 'sensacao_c', icone: '6', nome: 'Calor perigoso', valor: (v) => `sensação de ${fmt(v)}\u00a0°C`, lim: (l) => `sensação acima de ${fmt(l)}\u00a0°C`,
       dica: 'Beba água antes da sede, troque atividades puxadas para o começo da manhã ou o fim da tarde e faça pausas na sombra. Tontura, enjoo ou dor de cabeça: chame a equipe de saúde.' },
     trovoada: { chave: 'trovoada_codigo', icone: '9', nome: 'Trovoada', valor: (v) => (v >= 96 ? 'com chance de granizo' : 'raios previstos'), lim: () => 'previsão de raios',
       dica: 'Combine com o grupo onde se abrigar antes de a tarde começar. Ao ouvir trovão, saia de áreas abertas, longe de árvores isoladas, tendas e estruturas de metal, e espere 30 minutos após o último trovão.' }
@@ -330,7 +330,7 @@
     k('chuva').innerHTML = ''; k('chuva').append(`${faixa(mn('chuva_lo'), mx('chuva_hi'))}`); k('chuva').appendChild(Object.assign(document.createElement('small'), { textContent: ' %' }));
     const mm = d3.sum(rows.filter((r) => r.chuva_mm != null), (r) => r.chuva_mm);
     const nm = CLIMA.normais.find((n) => n.id === 'chuva');
-    k('chuva-nota').textContent = np ? `modelo: ${fmt(mm, 0)} mm previstos nos dias com previsão` : `normal no período: ~${fmt(nm.valor * rows.length / 31)} mm (tende a ficar acima)`;
+    k('chuva-nota').textContent = np ? `modelo: ${fmt(mm, 0)}\u00a0mm previstos nos dias com previsão` : `normal no período: ~${fmt(nm.valor * rows.length / 31)}\u00a0mm (tende a ficar acima)`;
     k('uv').textContent = fmt(mx('uv_hi'), 1);
     k('raj').innerHTML = ''; k('raj').append(`${faixa(mn('raj_lo'), mx('raj_hi'))}`); k('raj').appendChild(Object.assign(document.createElement('small'), { textContent: ' km/h' }));
     k('raj-nota').textContent = classeFaixa(mn('raj_lo'), mx('raj_hi')) + ' na escala de Beaufort';
@@ -410,8 +410,8 @@
       if (!f.narrow) f.svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').attr('text-anchor', 'middle')
         .attr('x', cx).attr('y', (r) => f.y(r[k + '_hi']) - 7).text((r) => faixa(r[k + '_lo'], r[k + '_hi']) + '°');
     });
-    hits(f, rows, (r) => [r.dia + (r.programacao ? ' · programação' : ''), [`Máxima: ${faixa(r.tmax_lo, r.tmax_hi)} °C`, `Mínima: ${faixa(r.tmin_lo, r.tmin_hi)} °C`]
-      .concat(r.sens_hi != null ? [`Sensação térmica máxima: ${fmt(r.sens_hi)} °C`] : [])
+    hits(f, rows, (r) => [r.dia + (r.programacao ? ' · programação' : ''), [`Máxima: ${faixa(r.tmax_lo, r.tmax_hi)}\u00a0°C`, `Mínima: ${faixa(r.tmin_lo, r.tmin_hi)}\u00a0°C`]
+      .concat(r.sens_hi != null ? [`Sensação térmica máxima: ${fmt(r.sens_hi)}\u00a0°C`] : [])
       .concat(temAlerta(r, 'calor') ? ['⚠ Alerta de calor perigoso'] : [])]);
   }
 
@@ -425,10 +425,10 @@
         const cx = f.x(r.id) + f.x.bandwidth() / 2;
         g.append('text').attr('class', 'lab').attr('text-anchor', 'middle').attr('x', cx).attr('y', f.y(r.chuva_hi) - (r.chuva_mm != null ? 18 : 6)).text(`${faixa(r.chuva_lo, r.chuva_hi)}%`);
         if (r.chuva_mm != null) g.append('text').attr('text-anchor', 'middle').attr('x', cx).attr('y', f.y(r.chuva_hi) - 6)
-          .attr('class', temAlerta(r, 'chuva') ? 'warn' : null).text(`${temAlerta(r, 'chuva') ? '⚠ ' : ''}${fmt(r.chuva_mm, 1)} mm`);
+          .attr('class', temAlerta(r, 'chuva') ? 'warn' : null).text(`${temAlerta(r, 'chuva') ? '⚠ ' : ''}${fmt(r.chuva_mm, 1)}\u00a0mm`);
       }
     });
-    hits(f, rows, (r) => [r.dia, [`Chance de chuva: ${faixa(r.chuva_lo, r.chuva_hi)}%`, r.chuva_mm != null ? `Volume previsto: ${fmt(r.chuva_mm, 1)} mm` : 'Mais comum à tarde e à noite']
+    hits(f, rows, (r) => [r.dia, [`Chance de chuva: ${faixa(r.chuva_lo, r.chuva_hi)}%`, r.chuva_mm != null ? `Volume previsto: ${fmt(r.chuva_mm, 1)}\u00a0mm` : 'Mais comum à tarde e à noite']
       .concat(temAlerta(r, 'chuva') ? ['⚠ Alerta de chuva forte'] : [])
       .concat(temAlerta(r, 'trovoada') ? ['⚠ Trovoada prevista' + (r.codigo >= 96 ? ', com chance de granizo' : '')] : [])]);
   }
@@ -498,8 +498,8 @@
     // nomes das faixas por cima das barras, com contorno claro para ler mesmo sobre elas
     nomes.forEach(([yy, nome]) => f.svg.append('text').attr('class', 'bft').attr('x', f.W - f.m.r - 4).attr('y', yy).attr('text-anchor', 'end').text(nome));
     hits(f, rows, (r) => [r.dia, [
-      `Vento médio (8h–20h): ${faixa(r.vento_lo, r.vento_hi)} km/h · ${r.vento_classe || ''}`,
-      `Rajadas: ${faixa(r.raj_lo, r.raj_hi)} km/h · ${r.rajada_classe || ''}`,
+      `Vento médio (8h–20h): ${faixa(r.vento_lo, r.vento_hi)}\u00a0km/h · ${r.vento_classe || ''}`,
+      `Rajadas: ${faixa(r.raj_lo, r.raj_hi)}\u00a0km/h · ${r.rajada_classe || ''}`,
       r.origem === 'previsao' ? 'Previsão de modelo' : 'Estimativa climatológica'
     ].concat(temAlerta(r, 'rajada') ? ['⚠ Alerta de rajadas fortes'] : [])]);
   }
@@ -532,10 +532,10 @@
       .call(d3.axisBottom(x).tickValues(rows.map((r) => r.ano).filter((_, i) => !narrow || i % 2 === 0)).tickFormat((a) => (narrow ? "'" + a.slice(2) : a)).tickSizeOuter(0)).call((g) => g.selectAll('line').remove());
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.ano)).attr('width', x.bandwidth()).attr('y', (r) => y(r.mm)).attr('height', (r) => y(0) - y(r.mm)).attr('rx', 3)
       .attr('fill', (r) => (r.mm >= normal ? 'var(--teal-700)' : 'var(--teal-300)'))
-      .on('pointerenter pointermove', (ev, r) => tipShow(ev, `Janeiro de ${r.ano}`, [`${fmt(r.mm, 1)} mm`, r.mm >= normal ? 'acima da normal' : 'abaixo da normal']))
+      .on('pointerenter pointermove', (ev, r) => tipShow(ev, `Janeiro de ${r.ano}`, [`${fmt(r.mm, 1)}\u00a0mm`, r.mm >= normal ? 'acima da normal' : 'abaixo da normal']))
       .on('pointerleave', tipHide);
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(normal)).attr('y2', y(normal)).attr('stroke', 'var(--red)').attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
-    svg.append('text').attr('x', W - m.r).attr('y', y(normal) - 6).attr('text-anchor', 'end').attr('fill', 'var(--red)').text(`normal ${fmt(normal, 1)} mm`);
+    svg.append('text').attr('x', W - m.r).attr('y', y(normal) - 6).attr('text-anchor', 'end').attr('fill', 'var(--red)').text(`normal ${fmt(normal, 1)}\u00a0mm`);
   }
 
   function desenharTabela() {
@@ -628,7 +628,7 @@
     const h3 = el('h3', null, (rot ? rot + ' · ' : '') + r.dia);
     const cf = confianca(r);
     if (cf) h3.append(' ', el('span', 'conf ' + cf.nivel, cf.nivel === 'media' ? 'média' : cf.nivel));
-    const ceu = el('p', 'ceu', [CEU(r.codigo), `máxima ${fmt(r.tmax_hi)} °C`, r.sens_hi != null ? `sensação ${fmt(r.sens_hi)} °C` : null, `chuva ${fmt(r.chuva_hi)}%`].filter(Boolean).join(' · '));
+    const ceu = el('p', 'ceu', [CEU(r.codigo), `máxima ${fmt(r.tmax_hi)}\u00a0°C`, r.sens_hi != null ? `sensação ${fmt(r.sens_hi)}\u00a0°C` : null, `chuva ${fmt(r.chuva_hi)}%`].filter(Boolean).join(' · '));
     slide.append(h3, ceu);
     if (r.alertas && r.alertas.length) { const a = el('div', 'dia-alertas'); r.alertas.forEach((x) => a.appendChild(chip(x))); slide.appendChild(a); }
     const hs = H ? d3.range(6, 23).filter((h) => H.t[h] != null) : [];
@@ -645,7 +645,7 @@
       sp.append(el('b', null, rotulo + ': '), txt);
       li.append(icone(ic, 'hr-ic', 20), sp); ul.appendChild(li);
     };
-    item('1m', 'Mais quente', `${txtFaixas(quente)} (até ${fmt(tmax)} °C)`);
+    item('1m', 'Mais quente', `${txtFaixas(quente)} (até ${fmt(tmax)}\u00a0°C)`);
     item('4m', 'UV acima de 8', uv8.length ? txtFaixas(uv8) : `nenhuma hora (máximo ${fmt(uvmax, 1)})`);
     item('3m', 'Chuva mais provável', chuva.length ? `${txtFaixas(chuva)} (até ${fmt(pmax)}%)` : `chance baixa o dia todo (até ${fmt(pmax)}%)`);
     const vt = txtVento(H, hs);
@@ -823,9 +823,9 @@
       .attr('x', (h) => x(h) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t - 4).attr('height', fundo - m.t + 4).attr('fill', 'transparent')
       .on('pointerenter pointermove', (ev, h) => {
         guia.attr('x1', cx(h)).attr('x2', cx(h)).attr('opacity', 0.5);
-        tipShow(ev, `${h}h às ${h + 1}h`, [`Temperatura: ${fmt(H.t[h])} °C`, `Índice UV: ${fmt(H.uv[h], 1)}`,
-          mm ? `Chuva: ${fmt(H.mm[h] ?? 0, 1)} mm` : `Chance de chuva: ${fmt(H.p[h])}%`]
-          .concat(temVento ? [`Vento: ${fmt(H.v?.[h])} km/h · rajadas ${fmt(H.r[h])} km/h`] : []));
+        tipShow(ev, `${h}h às ${h + 1}h`, [`Temperatura: ${fmt(H.t[h])}\u00a0°C`, `Índice UV: ${fmt(H.uv[h], 1)}`,
+          mm ? `Chuva: ${fmt(H.mm[h] ?? 0, 1)}\u00a0mm` : `Chance de chuva: ${fmt(H.p[h])}%`]
+          .concat(temVento ? [`Vento: ${fmt(H.v?.[h])}\u00a0km/h · rajadas ${fmt(H.r[h])}\u00a0km/h`] : []));
       })
       .on('pointerleave', () => { guia.attr('opacity', 0); tipHide(); });
   }
