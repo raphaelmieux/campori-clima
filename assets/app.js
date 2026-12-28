@@ -19,6 +19,8 @@
   const ROTINA_RECENTE_MS = 3 * 3600e3;
   const AO_VIVO_VALIDO_MS = 3600e3;
   // data de hoje no horário de Brasília (AAAA-MM-DD)
+  // datas e horas sempre no horário de Brasília, seja qual for o fuso do aparelho
+  const BRT = { timeZone: 'America/Sao_Paulo' };
   const hojeISO = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const difDias = (iso) => Math.round((Date.parse(iso + 'T12:00:00Z') - Date.parse(hojeISO() + 'T12:00:00Z')) / 864e5);
   // selo de confiança da previsão de modelo: quanto mais longe o dia, menos confiável
@@ -237,7 +239,7 @@
     const av = DADOS.avisos_inmet || {}, lista = avisosAtivos();
     const txt = $('#inmet-txt'), ul = $('#inmet-lista'), btn = $('#inmet-btn'), card = $('#inmet');
     const mun = av.municipio || 'Barretos (SP)';
-    const consulta = av.consultado_em ? new Date(av.consultado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : null;
+    const consulta = av.consultado_em ? new Date(av.consultado_em).toLocaleString('pt-BR', { ...BRT, dateStyle: 'short', timeStyle: 'short' }) : null;
     ul.replaceChildren();
     ul.hidden = !(lista && lista.length);
     card.classList.toggle('ativo', !!(lista && lista.length));
@@ -269,7 +271,7 @@
   function desenharStatus() {
     const n = DADOS.dias.filter((d) => d.origem === 'previsao').length;
     const quando = ORIGEM_AO_VIVO || (DADOS.gerado_em ? new Date(DADOS.gerado_em) : null);
-    const q = quando ? quando.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    const q = quando ? quando.toLocaleString('pt-BR', { ...BRT, dateStyle: 'short', timeStyle: 'short' }) : '—';
     $('#atualizado').textContent = navigator.onLine
       ? `Dados de ${q}${ORIGEM_AO_VIVO ? ' (ao vivo)' : ''}`
       : `Sem internet · dados salvos de ${q}`;
@@ -1017,7 +1019,7 @@
   // cabeçalho e rodapé que só aparecem no papel
   function preencherImpressao() {
     const n = contar();
-    const hoje = new Date().toLocaleDateString('pt-BR');
+    const hoje = new Date().toLocaleDateString('pt-BR', BRT);
     $('#ck-meta').textContent = `${n} de ${boxes.length} itens marcados · impresso em ${hoje}`;
     $('#ck-url').textContent = location.host + location.pathname.replace(/index\.html$/, '');
   }
@@ -1099,7 +1101,7 @@
     const yr = cv.height - ROD + 30;
     ctx.fillStyle = '#d9d4c3'; ctx.fillRect(P, yr - 30, W - 2 * P, 2);
     ctx.fillStyle = '#004b49'; ctx.font = `500 30px ${B}`;
-    ctx.fillText(`${n} de ${boxes.length} itens separados · ${new Date().toLocaleDateString('pt-BR')}`, P, yr + 14);
+    ctx.fillText(`${n} de ${boxes.length} itens separados · ${new Date().toLocaleDateString('pt-BR', BRT)}`, P, yr + 14);
     ctx.fillStyle = '#5b6663'; ctx.font = `400 24px ${B}`;
     ctx.fillText('Guia não oficial do clima: ' + location.host + location.pathname.replace(/index\.html$/, ''), P, yr + 58);
     return new Promise((ok) => cv.toBlob(ok, 'image/png'));
