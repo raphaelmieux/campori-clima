@@ -72,7 +72,7 @@ test('estimativa × o que aconteceu se preenche com os dias passados', async ({ 
 
 test('avisos oficiais e bloco da BNCC', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('a[href="https://alertas2.inmet.gov.br/"]')).toBeVisible();
+  await expect(page.locator('#inmet-btn')).toHaveAttribute('href', 'https://avisos.inmet.gov.br/');
   await expect(page.locator('.avisos')).toContainText('40199');
   await expect(page.locator('#entenda .bncc')).toContainText('EF08CI15');
 });

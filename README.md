@@ -15,6 +15,10 @@ Quem abre o site uma vez com internet passa a ter o guia no aparelho. O `sw.js` 
 
 O link mostra uma prévia com imagem no WhatsApp e nas redes (`assets/og-imagem.png`, 1200×630).
 
+### Sensação térmica
+
+Tem destaque próprio: indicador na edição, linha no gráfico de temperatura (dia a dia e hora a hora), faixa colorida em cada cartão do "Dia a dia" e no "Como foi" (confortável, calor, muito calor, calor perigoso) e a hora mais quente com a sensação. Nos dias ainda sem previsão, ela é estimada pelo índice de calor da NOAA, com a máxima e a umidade da tarde.
+
 ### Vento na escala de Beaufort
 
 Um gráfico por edição, dia a dia: a barra é a rajada máxima e o ponto é o vento médio das 8h às 20h, sobre o fundo com as faixas da escala de Beaufort (leve, moderado, forte, muito forte). Dia estimado aparece como faixa clara; dia com alerta de rajada tem contorno vermelho.
@@ -37,7 +41,7 @@ Bloco para unidades e clubes: o que significa cada número, uma atividade "previ
 
 ### Avisos oficiais
 
-Na seção de emergência: SMS com o CEP 14787-400 para 40199 (alerta da Defesa Civil) e link para os avisos do INMET.
+Na seção de emergência: SMS com o CEP 14787-400 para 40199 (alerta da Defesa Civil) e os **avisos do INMET para Barretos**. A rotina lê os avisos ativos do INMET e guarda só os que incluem Barretos (código IBGE 3505500); cada um aparece com o tipo, a gravidade, o período e o link para a página do aviso. Quando há aviso, o cartão fica em destaque e o topo da página mostra uma chamada. Sem aviso ou sem consulta, o botão leva ao mapa oficial em avisos.inmet.gov.br.
 
 ### Checklist
 

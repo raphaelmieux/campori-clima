@@ -2,7 +2,7 @@
  "local": {
   "nome": "Parque do Peão, Barretos (SP)",
   "lat": -20.508,
-  "lon": -48.595,
+  "lon": -48.595, "ibge": "3505500", "municipio": "Barretos (SP)",
   "nota": "Centro do Parque do Peão no OpenStreetMap (conferido em 21/12/2026)."
  },
  "edicoes": [

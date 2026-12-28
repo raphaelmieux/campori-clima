@@ -45,7 +45,7 @@ test('vento: painel hora a hora, resumo das rajadas e Beaufort com um ponto por 
   await rotas(page, { previsao: gerar(['--resposta', RESPOSTA], horasAntes(1)) });
   await page.goto('/');
   const slide = page.locator('#ed-alpha .dia-slide.previsto').first();
-  await expect(slide.locator('.chart-horas .pn')).toHaveText(['Temperatura (°C)', 'Índice UV', 'Chance de chuva (%)', 'Vento e rajadas (km/h)']);
+  await expect(slide.locator('.chart-horas .pn')).toHaveText(['Temperatura e sensação térmica (°C)', 'Índice UV', 'Chance de chuva (%)', 'Vento e rajadas (km/h)']);
   await expect(slide.locator('.hr-resumo')).toContainText('Rajadas mais fortes:');
   // 8 dias da Alpha: 8 pontos de vento médio no gráfico de Beaufort
   await expect(page.locator('#ed-alpha [data-c="vento"] svg circle')).toHaveCount(8);

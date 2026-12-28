@@ -91,7 +91,7 @@ def buscar_open_meteo(lat, lon, past_days=0, tentativas=3, espera=10):
             "wind_gusts_10m_max", "uv_index_max", "uv_index_clear_sky_max",
             "apparent_temperature_max", "weather_code",
         ]),
-        "hourly": "relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation,wind_gusts_10m",
+        "hourly": "relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation,wind_gusts_10m,apparent_temperature",
     }
     if past_days:
         params["past_days"] = past_days
@@ -116,6 +116,49 @@ def buscar_open_meteo(lat, lon, past_days=0, tentativas=3, espera=10):
         time.sleep(pausa)
 
 
+# ---------- avisos oficiais do INMET para o municipio ----------
+AVISOS_INMET = "https://apiprevmet3.inmet.gov.br/avisos/ativos"
+PAGINA_AVISO = "https://avisos.inmet.gov.br/{}"
+
+
+def buscar_avisos_inmet(tentativas=3, espera=10):
+    req = urllib.request.Request(AVISOS_INMET, headers={"User-Agent": "campori-clima (github actions)"})
+    for n in range(1, tentativas + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if n == tentativas or not (e.code == 429 or e.code >= 500):
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if n == tentativas:
+                raise
+        time.sleep(espera * (3 ** (n - 1)))
+
+
+def avisos_do_municipio(resp, ibge):
+    """Avisos ativos (lista "hoje") cujo campo geocodes inclui o codigo IBGE do municipio."""
+    out = []
+    for a in (resp or {}).get("hoje") or []:
+        if a.get("encerrado"):
+            continue
+        codigos = {x.strip() for x in str(a.get("geocodes") or "").split(",")}
+        if ibge not in codigos:
+            continue
+        riscos = a.get("riscos") or []
+        out.append({
+            "id": a.get("id"),
+            "evento": a.get("descricao"),
+            "severidade": a.get("severidade"),
+            "cor": a.get("aviso_cor"),
+            "inicio": a.get("inicio"),
+            "fim": a.get("fim"),
+            "riscos": riscos[0] if isinstance(riscos, list) and riscos else (riscos or None),
+            "link": PAGINA_AVISO.format(a.get("id")),
+        })
+    return sorted(out, key=lambda x: (x["inicio"] or "", x["id"] or 0))
+
+
 def indexar_previsao(resp):
     """Transforma a resposta do Open-Meteo em {data_iso: {...}}."""
     out = {}
@@ -135,7 +178,7 @@ def indexar_previsao(resp):
             "sens": v("apparent_temperature_max"),
             "codigo": v("weather_code"),
             "ur": [], "vento": [],
-            "horas": {"t": [None] * 24, "uv": [None] * 24, "p": [None] * 24, "mm": [None] * 24, "v": [None] * 24, "r": [None] * 24},
+            "horas": {"t": [None] * 24, "uv": [None] * 24, "p": [None] * 24, "mm": [None] * 24, "v": [None] * 24, "r": [None] * 24, "s": [None] * 24},
         }
     h = resp.get("hourly", {})
     for i, t in enumerate(h.get("time", [])):
@@ -153,6 +196,7 @@ def indexar_previsao(resp):
         horas["mm"][hora] = arred(hv("precipitation"), 1)
         horas["v"][hora] = arred(vt)
         horas["r"][hora] = arred(hv("wind_gusts_10m"))
+        horas["s"][hora] = arred(hv("apparent_temperature"))
         if ur is not None:
             out[dia]["ur"].append((hora, ur))
         if vt is not None and 8 <= hora <= 20:  # vento medio no periodo de atividades
@@ -171,6 +215,21 @@ def tmax_coerente(p):
     if p["tmax"] is None or len(t) < 20:
         return p["tmax"]
     return max(t) if p["tmax"] - max(t) > TMAX_FOLGA else p["tmax"]
+
+
+def indice_calor(t_c, ur):
+    """Indice de calor (NOAA, regressao de Rothfusz com os ajustes oficiais), em °C.
+    Usado so para estimar a sensacao dos dias sem previsao de modelo."""
+    t = t_c * 9 / 5 + 32
+    hi = 0.5 * (t + 61.0 + (t - 68.0) * 1.2 + ur * 0.094)
+    if (hi + t) / 2 >= 80:
+        hi = (-42.379 + 2.04901523 * t + 10.14333127 * ur - 0.22475541 * t * ur - 6.83783e-3 * t * t
+              - 5.481717e-2 * ur * ur + 1.22874e-3 * t * t * ur + 8.5282e-4 * t * ur * ur - 1.99e-6 * t * t * ur * ur)
+        if ur < 13 and 80 <= t <= 112:
+            hi -= ((13 - ur) / 4) * ((17 - abs(t - 95)) / 17) ** 0.5
+        elif ur > 85 and 80 <= t <= 87:
+            hi += ((ur - 85) / 10) * ((87 - t) / 5)
+    return max(t_c, (hi - 32) * 5 / 9)
 
 
 def arred(x, n=0):
@@ -215,13 +274,15 @@ def montar(clima, prev, hoje):
                     "uv_lo": arred(p["uv"], 1), "uv_hi": arred(p["uv"], 1),
                     "uv_nub_lo": None, "uv_nub_hi": None,
                     "uv_ceu_aberto": arred(p["uv_ceu_aberto"], 1),
-                    "sens_hi": arred(p["sens"]),
+                    "sens_lo": arred(p["sens"]), "sens_hi": arred(p["sens"]),
                     "codigo": None if p["codigo"] is None else int(p["codigo"]),
                 })
             else:
-                linha.update({"origem": "climatologia", "chuva_mm": None, "uv_ceu_aberto": None,
-                              "sens_hi": None, "codigo": None})
+                linha.update({"origem": "climatologia", "chuva_mm": None, "uv_ceu_aberto": None, "codigo": None})
                 linha.update({k: v for k, v in base.items()})
+                # sensacao estimada: indice de calor da maxima com a umidade da tarde (nao dispara alerta)
+                linha["sens_lo"] = arred(indice_calor(base["tmax_lo"], base["ur_tarde_lo"]))
+                linha["sens_hi"] = arred(indice_calor(base["tmax_hi"], base["ur_tarde_hi"]))
             linha["vento_classe"] = faixa_classe(linha.get("vento_lo"), linha.get("vento_hi"), escala)
             linha["rajada_classe"] = faixa_classe(linha.get("raj_lo"), linha.get("raj_hi"), escala)
             linha["alertas"] = calcular_alertas(linha, clima.get("alertas"))
@@ -235,6 +296,7 @@ def main():
     ap.add_argument("--offline", action="store_true", help="nao consulta a API; so climatologia")
     ap.add_argument("--resposta", help="usa uma resposta do Open-Meteo salva em arquivo (teste)")
     ap.add_argument("--hoje", help="data de referencia AAAA-MM-DD (teste)")
+    ap.add_argument("--avisos-resposta", help="usa uma resposta dos avisos do INMET salva em arquivo (teste)")
     ap.add_argument("--saida", help="arquivo de saida (padrao: data/previsao.json)")
     args = ap.parse_args()
 
@@ -254,10 +316,22 @@ def main():
             erro = f"{type(e).__name__}: {e}"
             print("Aviso: previsao indisponivel, usando climatologia.", erro, file=sys.stderr)
 
+    # avisos do INMET: so a lista do municipio; sem rede fica "desconhecido" (lista None), nunca quebra
+    inmet = {"municipio": clima["local"].get("municipio"), "consultado_em": None, "erro": None, "lista": None}
+    if args.avisos_resposta or not (args.offline or args.resposta):
+        try:
+            resp_av = (json.loads(pathlib.Path(args.avisos_resposta).read_text(encoding="utf-8"))
+                       if args.avisos_resposta else buscar_avisos_inmet())
+            inmet["lista"] = avisos_do_municipio(resp_av, clima["local"]["ibge"])
+            inmet["consultado_em"] = agora.isoformat(timespec="minutes")
+        except Exception as e:
+            inmet["erro"] = f"{type(e).__name__}: {e}"
+            print("Aviso: avisos do INMET indisponiveis.", inmet["erro"], file=sys.stderr)
+
     dias = montar(clima, prev, hoje)
     n_prev = sum(1 for d in dias if d["origem"] == "previsao")
     n_alerta = len({d["data"] for d in dias if d["alertas"]})
-    # hora a hora (temperatura, UV, chance de chuva, chuva em mm, vento e rajada) dos dias do evento com previsao de modelo
+    # hora a hora (temperatura, sensacao, UV, chance de chuva, chuva em mm, vento e rajada) dos dias do evento com previsao de modelo
     datas = {d["data"] for d in dias if d["origem"] == "previsao"}
     horario = {k: v["horas"] for k, v in sorted(prev.items()) if k in datas and any(x is not None for x in v["horas"]["t"])}
     saida = {
@@ -270,6 +344,7 @@ def main():
         "dias_com_alerta": n_alerta,
         "dias": dias,
         "horario": horario,
+        "avisos_inmet": inmet,
     }
     destino = pathlib.Path(args.saida).resolve() if args.saida else SAIDA
     texto = json.dumps(saida, ensure_ascii=False, indent=1)

@@ -70,7 +70,7 @@
 
 <div class="wrap status">
   <div class="card" id="status-card">
-    <div><span class="dot" id="status-dot"></span><strong id="status-main">Carregando…</strong><br><small id="status-sub"></small></div>
+    <div><span class="dot" id="status-dot"></span><strong id="status-main">Carregando…</strong><br><small id="status-sub"></small><br><a class="status-inmet" id="status-inmet" href="#inmet" hidden></a></div>
     <div class="legend"><span><i style="background:var(--teal-500)"></i>Previsão de modelo</span><span><i style="background:var(--gold)"></i>Estimativa climatológica</span></div>
   </div>
 </div>
@@ -92,14 +92,15 @@
       <div class="ed-alerta" data-t="alertas" hidden></div>
       <div class="kpis">
         <div class="card kpi" style="--kc:var(--c-max)"><img class="kpi-ic" src="assets/icones/1.svg" alt="" width="128" height="128"><div class="lbl">Máxima</div><div class="big" data-k="tmax"></div><div class="note">à tarde; em sol aberto pode passar de 34&nbsp;°C</div></div>
+        <div class="card kpi kpi-sens" style="--kc:var(--c-sens)"><img class="kpi-ic" src="assets/icones/6.svg" alt="" width="128" height="128"><div class="lbl">Sensação térmica máxima</div><div class="big" data-k="sens"></div><div class="note" data-k="sens-nota"></div></div>
         <div class="card kpi" style="--kc:var(--c-min)"><img class="kpi-ic" src="assets/icones/2.svg" alt="" width="128" height="128"><div class="lbl">Mínima</div><div class="big" data-k="tmin"></div><div class="note">madrugada abafada</div></div>
         <div class="card kpi" style="--kc:var(--c-chuva)"><img class="kpi-ic" src="assets/icones/3.svg" alt="" width="128" height="128"><div class="lbl">Chance de chuva por dia</div><div class="big" data-k="chuva"></div><div class="note" data-k="chuva-nota"></div></div>
         <div class="card kpi" style="--kc:var(--c-uv)"><img class="kpi-ic" src="assets/icones/4.svg" alt="" width="128" height="128"><div class="lbl">Índice UV máximo</div><div class="big" data-k="uv"></div><div class="note">11 ou mais é extremo</div></div>
         <div class="card kpi" style="--kc:var(--red)"><img class="kpi-ic" src="assets/icones/5.svg" alt="" width="128" height="128"><div class="lbl">Rajadas em temporal</div><div class="big" data-k="raj"></div><div class="note" data-k="raj-nota"></div></div>
       </div>
       <div class="grid2">
-        <div class="card"><h3>Temperatura (°C)</h3><div class="chart" data-c="temp" role="img" aria-label="Temperatura máxima e mínima por dia"></div>
-          <div class="legend"><span><i style="background:var(--c-max)"></i>Máxima</span><span><i style="background:var(--c-min)"></i>Mínima</span><span><i class="dash"></i>trecho estimado</span><span><i style="background:#ece7d6"></i>dias de programação</span></div></div>
+        <div class="card"><h3>Temperatura e sensação térmica (°C)</h3><div class="chart" data-c="temp" role="img" aria-label="Sensação térmica, temperatura máxima e mínima por dia"></div>
+          <div class="legend"><span><i style="background:var(--c-sens)"></i>Sensação térmica</span><span><i style="background:var(--c-max)"></i>Máxima</span><span><i style="background:var(--c-min)"></i>Mínima</span><span><i class="dash"></i>trecho estimado</span><span><i style="background:#ece7d6"></i>dias de programação</span></div></div>
         <div class="card"><h3>Chuva</h3><div class="chart" data-c="chuva" role="img" aria-label="Chance de chuva por dia"></div>
           <div class="legend"><span><i style="background:var(--c-chuva)"></i>Chance de chuva</span><span><i style="background:var(--c-chuva);opacity:.35"></i>faixa estimada</span></div></div>
         <div class="card"><h3>Índice UV</h3><div class="chart" data-c="uv" role="img" aria-label="Índice UV por dia"></div>
@@ -244,10 +245,11 @@
         <b>Alerta da Defesa Civil no celular</b>
         <p>Mande um SMS com o CEP <strong>14787-400</strong> (Parque do Peão) para <strong>40199</strong>. É grátis. Para parar, mande <em>SAIR 14787400</em>.</p>
       </div>
-      <div class="card aviso">
-        <b>Avisos do INMET</b>
-        <p>Mapa dos avisos de tempestade, chuva forte e calor em vigor no Brasil.</p>
-        <a class="btn" href="https://alertas2.inmet.gov.br/" target="_blank" rel="noopener">Abrir avisos do INMET</a>
+      <div class="card aviso" id="inmet">
+        <b>Avisos do INMET para Barretos</b>
+        <p id="inmet-txt">Mapa oficial dos avisos de tempestade, chuva forte e calor em vigor no Brasil.</p>
+        <ul class="inmet-lista" id="inmet-lista" hidden></ul>
+        <a class="btn" id="inmet-btn" href="https://avisos.inmet.gov.br/" target="_blank" rel="noopener">Abrir avisos do INMET</a>
       </div>
     </div>
   </div></section>
