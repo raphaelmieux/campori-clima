@@ -91,7 +91,7 @@ def buscar_open_meteo(lat, lon, past_days=0, tentativas=3, espera=10):
             "wind_gusts_10m_max", "uv_index_max", "uv_index_clear_sky_max",
             "apparent_temperature_max", "weather_code",
         ]),
-        "hourly": "relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation",
+        "hourly": "relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation,wind_gusts_10m",
     }
     if past_days:
         params["past_days"] = past_days
@@ -135,7 +135,7 @@ def indexar_previsao(resp):
             "sens": v("apparent_temperature_max"),
             "codigo": v("weather_code"),
             "ur": [], "vento": [],
-            "horas": {"t": [None] * 24, "uv": [None] * 24, "p": [None] * 24, "mm": [None] * 24},
+            "horas": {"t": [None] * 24, "uv": [None] * 24, "p": [None] * 24, "mm": [None] * 24, "v": [None] * 24, "r": [None] * 24},
         }
     h = resp.get("hourly", {})
     for i, t in enumerate(h.get("time", [])):
@@ -151,11 +151,26 @@ def indexar_previsao(resp):
         horas["uv"][hora] = arred(hv("uv_index"), 1)
         horas["p"][hora] = arred(hv("precipitation_probability"))
         horas["mm"][hora] = arred(hv("precipitation"), 1)
+        horas["v"][hora] = arred(vt)
+        horas["r"][hora] = arred(hv("wind_gusts_10m"))
         if ur is not None:
             out[dia]["ur"].append((hora, ur))
         if vt is not None and 8 <= hora <= 20:  # vento medio no periodo de atividades
             out[dia]["vento"].append(vt)
     return out
+
+
+# A maxima diaria do modelo as vezes passa muito da maior temperatura hora a hora do mesmo dia
+# (ex.: 39 °C no dia contra 32 °C nas horas). Acima de TMAX_FOLGA graus, vale a maior hora,
+# que e o que aparece no grafico do dia. Mesma regra em app.js (tmaxCoerente).
+TMAX_FOLGA = 2
+
+
+def tmax_coerente(p):
+    t = [x for x in p["horas"]["t"] if x is not None]
+    if p["tmax"] is None or len(t) < 20:
+        return p["tmax"]
+    return max(t) if p["tmax"] - max(t) > TMAX_FOLGA else p["tmax"]
 
 
 def arred(x, n=0):
@@ -186,9 +201,10 @@ def montar(clima, prev, hoje):
                 tarde = [u for h, u in p["ur"] if 12 <= h <= 17] or urs
                 madr = [u for h, u in p["ur"] if 0 <= h <= 7] or urs
                 vento = statistics.mean(p["vento"]) if p["vento"] else None
+                tmax = tmax_coerente(p)
                 linha.update({
                     "origem": "previsao",
-                    "tmax_lo": arred(p["tmax"]), "tmax_hi": arred(p["tmax"]),
+                    "tmax_lo": arred(tmax), "tmax_hi": arred(tmax),
                     "tmin_lo": arred(p["tmin"]), "tmin_hi": arred(p["tmin"]),
                     "chuva_lo": arred(p["chuva_prob"]), "chuva_hi": arred(p["chuva_prob"]),
                     "chuva_mm": arred(p["chuva_mm"], 1),
@@ -241,7 +257,7 @@ def main():
     dias = montar(clima, prev, hoje)
     n_prev = sum(1 for d in dias if d["origem"] == "previsao")
     n_alerta = len({d["data"] for d in dias if d["alertas"]})
-    # hora a hora (temperatura, UV, chance de chuva e chuva em mm) dos dias do evento com previsao de modelo
+    # hora a hora (temperatura, UV, chance de chuva, chuva em mm, vento e rajada) dos dias do evento com previsao de modelo
     datas = {d["data"] for d in dias if d["origem"] == "previsao"}
     horario = {k: v["horas"] for k, v in sorted(prev.items()) if k in datas and any(x is not None for x in v["horas"]["t"])}
     saida = {

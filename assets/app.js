@@ -104,7 +104,7 @@
     const q = new URLSearchParams({
       latitude: lat, longitude: lon, timezone: 'America/Sao_Paulo', forecast_days: 16, wind_speed_unit: 'kmh',
       daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,uv_index_clear_sky_max,apparent_temperature_max,weather_code',
-      hourly: 'relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation'
+      hourly: 'relative_humidity_2m,wind_speed_10m,temperature_2m,uv_index,precipitation_probability,precipitation,wind_gusts_10m'
     });
     // mesmos dias passados que o script pede (dias do evento já vividos, até 16)
     const inicio = CLIMA.edicoes.map((e) => e.inicio).sort()[0];
@@ -152,7 +152,7 @@
         chuva_prob: d.precipitation_probability_max?.[i], rajada: d.wind_gusts_10m_max?.[i],
         uv: d.uv_index_max?.[i], uv_ceu_aberto: d.uv_index_clear_sky_max?.[i],
         sens: d.apparent_temperature_max?.[i], codigo: d.weather_code?.[i], ur: [], vento: [],
-        horas: { t: Array(24).fill(null), uv: Array(24).fill(null), p: Array(24).fill(null), mm: Array(24).fill(null) }
+        horas: { t: Array(24).fill(null), uv: Array(24).fill(null), p: Array(24).fill(null), mm: Array(24).fill(null), v: Array(24).fill(null), r: Array(24).fill(null) }
       };
     });
     (h.time || []).forEach((t, i) => {
@@ -166,10 +166,20 @@
       out[dia].horas.uv[hora] = r(h.uv_index?.[i], 1);
       out[dia].horas.p[hora] = r(h.precipitation_probability?.[i]);
       out[dia].horas.mm[hora] = r(h.precipitation?.[i], 1);
+      out[dia].horas.v[hora] = r(vt);
+      out[dia].horas.r[hora] = r(h.wind_gusts_10m?.[i]);
     });
     return out;
   }
 
+  // máxima diária coerente com as horas: mesma regra de tmax_coerente no script
+  const TMAX_FOLGA = 2;
+  function tmaxCoerente(p) {
+    const t = p.horas.t.filter((x) => x != null);
+    if (p.tmax == null || t.length < 20) return p.tmax;
+    const m = Math.max(...t);
+    return p.tmax - m > TMAX_FOLGA ? m : p.tmax;
+  }
   function aplicar(linha, p) {
     const r = (x, n = 0) => (x == null ? null : n ? Math.round(x * 10 ** n) / 10 ** n : Math.round(x));
     const urs = p.ur.map((x) => x[1]);
@@ -179,7 +189,7 @@
     const vento = p.vento.length ? p.vento.reduce((a, b) => a + b, 0) / p.vento.length : null;
     const o = Object.assign({}, linha, {
       origem: 'previsao',
-      tmax_lo: r(p.tmax), tmax_hi: r(p.tmax), tmin_lo: r(p.tmin), tmin_hi: r(p.tmin),
+      tmax_lo: r(tmaxCoerente(p)), tmax_hi: r(tmaxCoerente(p)), tmin_lo: r(p.tmin), tmin_hi: r(p.tmin),
       chuva_lo: r(p.chuva_prob), chuva_hi: r(p.chuva_prob), chuva_mm: r(p.chuva_mm, 1),
       ur_tarde_lo: tMin.length ? r(Math.min(...tMin)) : null, ur_tarde_hi: tMin.length ? r(Math.min(...tMin)) : null,
       ur_madr_lo: mMax.length ? r(Math.max(...mMax)) : null, ur_madr_hi: mMax.length ? r(Math.max(...mMax)) : null,
@@ -228,6 +238,11 @@
       $('#status-main').textContent = `Previsão de modelo disponível: Alpha ${a} de ${diasDe('alpha').length} dias · Ômega ${o} de ${diasDe('omega').length} dias.`;
       $('#status-sub').textContent = 'Os demais dias seguem com a estimativa climatológica. Previsões além de 7 dias ainda podem mudar bastante.';
     }
+    // faixa do topo: explica as duas origens só enquanto ainda houver dia estimado
+    const est = DADOS.dias.some((d) => d.origem !== 'previsao');
+    $('#ribbon').hidden = !est;
+    if (est && n > 0) $('#ribbon-txt').innerHTML = 'Dias com <b>previsão de modelo</b> (traço verde sob os gráficos) vêm dos modelos numéricos e são atualizados várias vezes por dia. '
+      + 'Os outros mostram a <b>estimativa climatológica</b> (traço dourado): média histórica ajustada ao prognóstico oficial de verão.';
   }
 
   // dias com alerta de hoje em diante, agrupados por data (11/1 está nas duas edições)
@@ -423,20 +438,21 @@
     const sub = d3.scaleBand().domain(['a', 'b']).range([0, f.x.bandwidth()]).padding(0.12);
     const g = f.svg.append('g');
     rows.forEach((r) => {
-      const v1 = r.uv_hi, v2 = r.origem === 'previsao' ? r.uv_ceu_aberto : r.uv_nub_hi;
+      // escuro = céu aberto (o máximo possível), claro = com nuvens: o mesmo sentido em todos os dias
+      const v1 = r.origem === 'previsao' ? r.uv_ceu_aberto ?? r.uv_hi : r.uv_hi, v2 = r.origem === 'previsao' ? r.uv_hi : r.uv_nub_hi;
       [['a', v1, 'var(--c-uv)'], ['b', v2, 'var(--c-uv2)']].forEach(([kk, v, c]) => {
         if (v == null) return;
-        const al = kk === 'a' && temAlerta(r, 'uv');
+        const al = kk === (r.origem === 'previsao' ? 'b' : 'a') && temAlerta(r, 'uv'); // o alerta vale para o UV previsto
         g.append('rect').attr('x', f.x(r.id) + sub(kk)).attr('width', sub.bandwidth()).attr('y', f.y(v)).attr('height', f.y(0) - f.y(v)).attr('rx', 3).attr('fill', c)
           .attr('stroke', al ? 'var(--red)' : null).attr('stroke-width', al ? 2.5 : null);
       });
       if (temAlerta(r, 'uv') && !f.narrow) g.append('text').attr('class', 'warn').attr('text-anchor', 'middle')
-        .attr('x', f.x(r.id) + f.x.bandwidth() / 2).attr('y', f.y(r.uv_hi) - 6).text('⚠');
+        .attr('x', f.x(r.id) + f.x.bandwidth() / 2).attr('y', f.y(Math.max(v1 ?? 0, v2 ?? 0)) - 6).text('⚠');
     });
     f.svg.append('line').attr('x1', f.m.l).attr('x2', f.W - f.m.r).attr('y1', f.y(11)).attr('y2', f.y(11)).attr('stroke', 'var(--red)').attr('stroke-dasharray', '5 4').attr('stroke-width', 1.5);
     const lb = f.svg.append('text').attr('x', f.m.l + 4).attr('y', f.y(16) + 4).attr('fill', 'var(--red)').text('— — UV 11+ = extremo');
     hits(f, rows, (r) => [r.dia, r.origem === 'previsao'
-      ? [`UV previsto (com nuvens): ${fmt(r.uv_hi, 1)}`, `UV com céu aberto: ${fmt(r.uv_ceu_aberto, 1)}`].concat(temAlerta(r, 'uv') ? ['⚠ Alerta de UV extremo'] : [])
+      ? [`UV com céu aberto: ${fmt(r.uv_ceu_aberto, 1)}`, `UV previsto (com as nuvens): ${fmt(r.uv_hi, 1)}`].concat(temAlerta(r, 'uv') ? ['⚠ Alerta de UV extremo'] : [])
       : [`Céu aberto: UV ${faixa(r.uv_lo, r.uv_hi)}`, `Nublado: UV ${faixa(r.uv_nub_lo, r.uv_nub_hi)}`]]);
   }
 
@@ -454,32 +470,38 @@
     hits(f, rows, (r) => [r.dia, [`Tarde: ${faixa(r.ur_tarde_lo, r.ur_tarde_hi)}%`, `Madrugada: ${faixa(r.ur_madr_lo, r.ur_madr_hi)}%`]]);
   }
 
+  // vento dia a dia sobre as faixas da escala de Beaufort: rajada máxima em barra, vento médio (8h–20h) em ponto
   function chartVento(el, rows) {
-    el.replaceChildren();
-    const W = Math.max(280, el.clientWidth || 600), H = 150, m = { l: 10, r: 10, t: 60, b: 20 };
-    const x = d3.scaleLinear().domain([0, 120]).range([m.l, W - m.r]);
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H);
-    const y0 = m.t, bh = 28;
-    CLIMA.vento_escala.forEach((c) => {
-      const a = c.de_kmh, b = Math.min(c.ate_kmh, 120);
-      svg.append('rect').attr('x', x(a)).attr('width', Math.max(1, x(b) - x(a))).attr('y', y0).attr('height', bh).attr('fill', c.cor)
-        .on('pointerenter pointermove', (ev) => tipShow(ev, `${c.classe} · Beaufort ${c.beaufort}`, [c.faixa, c.efeito]))
-        .on('pointerleave', tipHide);
-      if (x(b) - x(a) > 54) svg.append('text').attr('x', (x(a) + x(b)) / 2).attr('y', y0 + bh + 16).attr('text-anchor', 'middle').text(c.classe);
+    const topoV = Math.max(70, Math.ceil((d3.max(rows, (r) => r.raj_hi) ?? 0) / 10) * 10 + 10);
+    const f = frame(el, rows, 0, topoV, { h: 250, ticks: 4 });
+    const faixas = f.svg.insert('g', '.grid');
+    const nomes = [];
+    CLIMA.vento_escala.filter((c) => c.de_kmh < topoV).forEach((c) => {
+      const a = f.y(Math.min(c.ate_kmh, topoV)), b = f.y(c.de_kmh);
+      faixas.append('rect').attr('x', f.m.l).attr('width', f.W - f.m.l - f.m.r).attr('y', a).attr('height', b - a).attr('fill', c.cor).attr('opacity', 0.18);
+      if (b - a > 16) nomes.push([b - 5, c.classe]);
     });
-    [0, 20, 39, 62, 89, 120].forEach((v) => svg.append('text').attr('x', x(v)).attr('y', y0 + bh + 32).attr('text-anchor', v === 0 ? 'start' : v === 120 ? 'end' : 'middle').text(v === 120 ? '120+' : v));
-    const v = [d3.min(rows, (r) => r.vento_lo), d3.max(rows, (r) => r.vento_hi)];
-    const g = [d3.min(rows, (r) => r.raj_lo), d3.max(rows, (r) => r.raj_hi)];
-    [[v, 'Vento médio', 'var(--teal-900)', 14], [g, 'Rajadas', 'var(--red)', 38]].forEach(([s, nome, cor, dy]) => {
-      if (s[0] == null) return;
-      const yy = y0 - dy;
-      svg.append('line').attr('x1', x(s[0])).attr('x2', x(Math.max(s[1], s[0] + 0.8))).attr('y1', yy).attr('y2', yy).attr('stroke', cor).attr('stroke-width', 7).attr('stroke-linecap', 'round');
-      [s[0], s[1]].forEach((p) => svg.append('line').attr('x1', x(p)).attr('x2', x(p)).attr('y1', yy).attr('y2', y0).attr('stroke', cor).attr('stroke-dasharray', '2 2'));
-      const txt = `${nome}: ${faixa(s[0], s[1])} km/h · ${classeFaixa(s[0], s[1])}`;
-      const t = svg.append('text').attr('class', 'lab').attr('y', yy + 4).text(txt);
-      const tw = t.node().getComputedTextLength();
-      if (x(s[1]) + 10 + tw > W) t.attr('x', Math.max(2, x(s[0]) - 10 - tw)); else t.attr('x', x(s[1]) + 10);
+    const cx = (r) => f.x(r.id) + f.x.bandwidth() / 2, bw = Math.min(f.x.bandwidth() * 0.55, 26);
+    rows.forEach((r) => {
+      if (r.raj_hi == null) return;
+      const est = r.origem !== 'previsao', lo = est ? r.raj_lo : 0;
+      f.svg.append('rect').attr('x', cx(r) - bw / 2).attr('width', bw).attr('y', f.y(r.raj_hi)).attr('height', f.y(lo) - f.y(r.raj_hi)).attr('rx', 3)
+        .attr('fill', 'var(--c-vento)').attr('opacity', est ? 0.35 : 1)
+        .attr('stroke', temAlerta(r, 'rajada') ? 'var(--red)' : null).attr('stroke-width', 2.5);
+      if (!est && !f.narrow) f.svg.append('text').attr('class', 'lab').attr('x', cx(r)).attr('y', f.y(r.raj_hi) - 5).attr('text-anchor', 'middle').text(fmt(r.raj_hi));
+      if (r.vento_hi != null) {
+        const vm = (r.vento_lo + r.vento_hi) / 2;
+        f.svg.append('circle').attr('cx', cx(r)).attr('cy', f.y(vm)).attr('r', 4.5).attr('fill', est ? '#fff' : 'var(--teal-900)')
+          .attr('stroke', 'var(--teal-900)').attr('stroke-width', 2);
+      }
     });
+    // nomes das faixas por cima das barras, com contorno claro para ler mesmo sobre elas
+    nomes.forEach(([yy, nome]) => f.svg.append('text').attr('class', 'bft').attr('x', f.W - f.m.r - 4).attr('y', yy).attr('text-anchor', 'end').text(nome));
+    hits(f, rows, (r) => [r.dia, [
+      `Vento médio (8h–20h): ${faixa(r.vento_lo, r.vento_hi)} km/h · ${r.vento_classe || ''}`,
+      `Rajadas: ${faixa(r.raj_lo, r.raj_hi)} km/h · ${r.rajada_classe || ''}`,
+      r.origem === 'previsao' ? 'Previsão de modelo' : 'Estimativa climatológica'
+    ].concat(temAlerta(r, 'rajada') ? ['⚠ Alerta de rajadas fortes'] : [])]);
   }
 
   function desenharCenarios() {
@@ -593,6 +615,15 @@
     irPara(box, alvo, false);
   }
 
+  // horas de rajada mais forte (até 5 km/h abaixo do pico), em texto
+  function txtVento(H, hs) {
+    if (!Array.isArray(H.r) || !hs.some((h) => H.r[h] != null)) return null;
+    const pico = d3.max(hs, (h) => H.r[h] ?? 0);
+    if (pico < 20) return `vento fraco o dia todo (até ${fmt(pico)}\u00a0km/h)`;
+    const fx = faixasDeHoras(hs, (h) => (H.r[h] ?? 0) >= pico - 5);
+    return `${txtFaixas(fx)} (até ${fmt(pico)}\u00a0km/h${pico >= 39 ? ', vento forte' : ''})`;
+  }
+
   function montarPrevisto(slide, r, H, rot) {
     const h3 = el('h3', null, (rot ? rot + ' · ' : '') + r.dia);
     const cf = confianca(r);
@@ -617,10 +648,12 @@
     item('1m', 'Mais quente', `${txtFaixas(quente)} (até ${fmt(tmax)} °C)`);
     item('4m', 'UV acima de 8', uv8.length ? txtFaixas(uv8) : `nenhuma hora (máximo ${fmt(uvmax, 1)})`);
     item('3m', 'Chuva mais provável', chuva.length ? `${txtFaixas(chuva)} (até ${fmt(pmax)}%)` : `chance baixa o dia todo (até ${fmt(pmax)}%)`);
+    const vt = txtVento(H, hs);
+    if (vt) item('5m', 'Rajadas mais fortes', vt);
     item('14m', 'Melhor para atividade puxada', boa.length ? txtFaixas(boa) : 'faça pausas frequentes na sombra');
     const ch = el('div', 'chart chart-horas');
     ch.setAttribute('role', 'img');
-    ch.setAttribute('aria-label', `Temperatura, índice UV e chance de chuva hora a hora em ${r.dia}`);
+    ch.setAttribute('aria-label', `Temperatura, índice UV, chance de chuva e vento hora a hora em ${r.dia}`);
     slide.append(ul, ch);
     return [ch, H, hs];
   }
@@ -667,9 +700,11 @@
         const pico = d3.max(hs, (h) => H.mm[h] ?? 0);
         item('3m', 'Choveu', ch.length ? `${txtFaixas(ch)} (pico de ${fmt(pico, 1)}\u00a0mm em uma hora)` : 'não choveu entre 6h e 22h');
       }
+      const vt = txtVento(H, hs);
+      if (vt) item('5m', 'Ventou mais', vt);
       const ch = el('div', 'chart chart-horas');
       ch.setAttribute('role', 'img');
-      ch.setAttribute('aria-label', `Registro hora a hora de ${r.dia}: temperatura, índice UV e chuva`);
+      ch.setAttribute('aria-label', `Registro hora a hora de ${r.dia}: temperatura, índice UV, chuva e vento`);
       slide.append(el('h4', 'rel-h4', 'Hora a hora'), ul, ch, nota);
       return [ch, H, hs, true];
     }
@@ -723,65 +758,78 @@
 
   // três painéis com o mesmo eixo de horas, um eixo vertical por painel
   // registro = dia que já passou: o painel de chuva mostra mm por hora (o que caiu), não a chance
+  // painéis empilhados com o mesmo eixo de horas: temperatura, UV, chuva e (se houver) vento
   function chartHoras(el, H, hs, registro = false) {
     el.replaceChildren();
-    const W = Math.max(280, el.clientWidth || 460), ph = 62, gap = 28, m = { t: 18, r: 8, b: 22, l: 30 };
-    const Ht = m.t + 3 * ph + 2 * gap + m.b;
+    const temVento = Array.isArray(H.r) && hs.some((h) => H.r[h] != null);
+    const n = temVento ? 4 : 3;
+    const W = Math.max(280, el.clientWidth || 460), ph = 62, gap = 30, m = { t: 20, r: 8, b: 22, l: 30 };
+    const Ht = m.t + n * ph + (n - 1) * gap + m.b;
     const x = d3.scaleBand().domain(hs).range([m.l, W - m.r]).padding(0.18);
     const cx = (h) => x(h) + x.bandwidth() / 2;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', Ht);
     const topo = (i) => m.t + i * (ph + gap);
-    const painel = (i, nome, y0, y1, ticks) => {
+    const fundo = topo(n - 1) + ph;
+    // título do painel à esquerda; a linha de referência é explicada à direita, na mesma altura (nunca atrás das barras)
+    const painel = (i, nome, y0, y1, ticks, rotLim) => {
       const y = d3.scaleLinear().domain([y0, y1]).range([topo(i) + ph, topo(i)]);
       svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
         .call(d3.axisLeft(y).ticks(ticks).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
-      svg.append('text').attr('class', 'pn').attr('x', m.l).attr('y', topo(i) - 6).text(nome);
+      svg.append('text').attr('class', 'pn').attr('x', m.l).attr('y', topo(i) - 8).text(nome);
+      if (rotLim) svg.append('text').attr('class', 'lim').attr('x', W - m.r).attr('y', topo(i) - 8).attr('text-anchor', 'end').text(rotLim);
       return y;
     };
-    // temperatura: linha
+    const tracejado = (y, v) => svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v))
+      .attr('stroke', 'var(--ink-2, #555)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1);
+    // temperatura: linha; folga em cima para o rótulo do pico não encostar no título
     const tmin = d3.min(hs, (h) => H.t[h]), tmax = d3.max(hs, (h) => H.t[h]);
-    const yt = painel(0, 'Temperatura (°C)', Math.floor(tmin - 1), Math.ceil(tmax + 1), 3);
+    const yt = painel(0, 'Temperatura (°C)', Math.floor(tmin - 1), Math.ceil(tmax + Math.max(2, (tmax - tmin) * 0.35)), 3);
     svg.append('path').datum(hs).attr('fill', 'none').attr('stroke', 'var(--c-max)').attr('stroke-width', 2)
       .attr('d', d3.line().x(cx).y((h) => yt(H.t[h])));
     const hq = hs.find((h) => H.t[h] === tmax);
     svg.append('circle').attr('cx', cx(hq)).attr('cy', yt(tmax)).attr('r', 4).attr('fill', 'var(--c-max)').attr('stroke', '#fff').attr('stroke-width', 2);
     svg.append('text').attr('class', 'lab').attr('x', cx(hq)).attr('y', yt(tmax) - 7).attr('text-anchor', 'middle').text(`${fmt(tmax)}°`);
-    // barras com destaque acima do limite (8 para UV, 50% para chuva)
-    // forte = destaque cheio; o resto mais claro
+    // barras: forte = cor cheia; o resto mais claro
     const barras = (i, nome, chave, y1, lim, rotLim, cor, forte) => {
-      const y = painel(i, nome, 0, y1, 2);
+      const y = painel(i, nome, 0, y1, 2, lim <= y1 ? rotLim : null);
       svg.append('g').selectAll('rect').data(hs).join('rect')
         .attr('x', (h) => x(h)).attr('width', x.bandwidth())
         .attr('y', (h) => y(H[chave][h] ?? 0)).attr('height', (h) => y(0) - y(H[chave][h] ?? 0)).attr('rx', 2)
         .attr('fill', cor).attr('opacity', (h) => (forte(H[chave][h] ?? 0) ? 1 : 0.38));
-      if (lim <= y1) {
-        svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(lim)).attr('y2', y(lim))
-          .attr('stroke', 'var(--ink-2, #555)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1);
-        svg.append('text').attr('class', 'lim').attr('x', W - m.r).attr('y', y(lim) - 3).attr('text-anchor', 'end').text(rotLim);
-      }
+      if (lim <= y1) tracejado(y, lim);
+      return y;
     };
-    barras(1, 'Índice UV', 'uv', 14, 8, 'UV 8', 'var(--c-uv)', (v) => v > 8);
+    barras(1, 'Índice UV', 'uv', 14, 8, '- - UV 8', 'var(--c-uv)', (v) => v > 8);
     const mm = registro && Array.isArray(H.mm) && H.mm.some((v) => v != null);
     if (mm) {
       // 10 mm em uma hora já é chuva forte
       const topoMM = Math.max(12, Math.ceil(d3.max(hs, (h) => H.mm[h] ?? 0) / 5) * 5);
-      barras(2, 'Chuva que caiu (mm por hora)', 'mm', topoMM, 10, '10 mm/h', 'var(--c-chuva)', (v) => v > 0);
-    } else barras(2, 'Chance de chuva (%)', 'p', 100, 50, '50%', 'var(--c-chuva)', (v) => v >= 50);
+      barras(2, 'Chuva que caiu (mm por hora)', 'mm', topoMM, 10, '- - 10 mm/h', 'var(--c-chuva)', (v) => v > 0);
+    } else barras(2, 'Chance de chuva (%)', 'p', 100, 50, '- - 50%', 'var(--c-chuva)', (v) => v >= 50);
+    if (temVento) {
+      // rajadas em barras (forte a partir de 39 km/h, Beaufort 6) e vento médio em linha
+      const topoV = Math.max(50, Math.ceil(d3.max(hs, (h) => Math.max(H.r[h] ?? 0, H.v?.[h] ?? 0)) / 10) * 10);
+      const yv = barras(3, 'Vento e rajadas (km/h)', 'r', topoV, 39, '- - 39 = forte', 'var(--c-vento, #b5651d)', (v) => v >= 39);
+      if (Array.isArray(H.v)) svg.append('path').datum(hs.filter((h) => H.v[h] != null)).attr('fill', 'none').attr('stroke', 'var(--teal-900)').attr('stroke-width', 2)
+        .attr('d', d3.line().x(cx).y((h) => yv(H.v[h])));
+    }
     const narrow = W < 420;
-    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${topo(2) + ph})`)
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${fundo})`)
       .call(d3.axisBottom(x).tickValues(hs.filter((h) => h % (narrow ? 4 : 2) === 0)).tickFormat((h) => `${h}h`).tickSizeOuter(0))
       .call((g) => g.selectAll('line').remove());
-    // passar o dedo ou o mouse: linha vertical e os três valores da hora
-    const guia = svg.append('line').attr('y1', m.t - 4).attr('y2', topo(2) + ph).attr('stroke', 'var(--teal-900)').attr('stroke-width', 1).attr('opacity', 0);
+    // passar o dedo ou o mouse: linha vertical e os valores da hora
+    const guia = svg.append('line').attr('y1', m.t - 4).attr('y2', fundo).attr('stroke', 'var(--teal-900)').attr('stroke-width', 1).attr('opacity', 0);
     svg.append('g').selectAll('rect').data(hs).join('rect')
-      .attr('x', (h) => x(h) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t - 4).attr('height', topo(2) + ph - m.t + 4).attr('fill', 'transparent')
+      .attr('x', (h) => x(h) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t - 4).attr('height', fundo - m.t + 4).attr('fill', 'transparent')
       .on('pointerenter pointermove', (ev, h) => {
         guia.attr('x1', cx(h)).attr('x2', cx(h)).attr('opacity', 0.5);
         tipShow(ev, `${h}h às ${h + 1}h`, [`Temperatura: ${fmt(H.t[h])} °C`, `Índice UV: ${fmt(H.uv[h], 1)}`,
-          mm ? `Chuva: ${fmt(H.mm[h] ?? 0, 1)} mm` : `Chance de chuva: ${fmt(H.p[h])}%`]);
+          mm ? `Chuva: ${fmt(H.mm[h] ?? 0, 1)} mm` : `Chance de chuva: ${fmt(H.p[h])}%`]
+          .concat(temVento ? [`Vento: ${fmt(H.v?.[h])} km/h · rajadas ${fmt(H.r[h])} km/h`] : []));
       })
       .on('pointerleave', () => { guia.attr('opacity', 0); tipHide(); });
   }
+
 
   // ---------- atividade "Entenda a previsão": estimativa feita antes × o que o modelo registrou ----------
   function desenharComparacao() {
