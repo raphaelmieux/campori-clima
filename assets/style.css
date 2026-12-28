@@ -398,3 +398,87 @@ a.tab { text-decoration: none; }
 .sens-perigo b { color: var(--c-sens); }
 .kpi-sens[data-nivel="perigo"] .big, .kpi-sens[data-nivel="cuidado"] .big { color: var(--c-sens); }
 .relato .rt:nth-child(2) b { color: var(--c-sens); }
+
+/* ===== Tema "Trilha ilustrada" =====
+   O guia como um mapa de aventura: céu e acampamento no topo, curvas de nível no fundo,
+   cada seção é uma parada numerada da trilha. As cores dos dados (--c-*) não mudam. */
+:root { --mato: #2f8f4e; --mato2: #1f6b3a; --terra: #c7743a; --ceu0: #2a9fd6; --ceu1: #7fd3f7; --ceu2: #fff0c2; --sol: #ffc93c; --brasa: #d9481a; }
+body { background-color: #f7f1df;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23c7743a' stroke-opacity='.16' stroke-width='1.3'%3E%3Cpath d='M-20 80c60-40 120 30 190-10s130-50 210 0'/%3E%3Cpath d='M-20 120c70-40 120 40 200 0s120-40 200 10'/%3E%3Cpath d='M-20 170c80-30 130 40 210 0s110-30 190 20'/%3E%3Cellipse cx='250' cy='260' rx='70' ry='40'/%3E%3Cellipse cx='250' cy='260' rx='45' ry='24'/%3E%3Cellipse cx='250' cy='260' rx='20' ry='10'/%3E%3Cpath d='M-20 330c60-30 140 20 200-10s120-20 200 10'/%3E%3C/g%3E%3C/svg%3E"); }
+section.alt { background: transparent; border: 0; }
+
+/* topo: céu, sol, nuvens, morros e barracas */
+.hero { color: #06302f; background: linear-gradient(180deg, var(--ceu0) 0%, var(--ceu1) 45%, var(--ceu2) 100%); }
+.hero::before { display: none; }
+.hero .wrap { z-index: 2; padding-bottom: 150px; }
+.hero .eyebrow, .hero h1, .hero p { color: #06302f; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+.hero h1 span { color: var(--brasa); }
+.hero .chip { background: rgba(255,255,255,.88); color: #06302f; border: 0; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+.hero .chip b { color: var(--brasa); }
+.hero-emblema::before { border-color: rgba(255,255,255,.55); box-shadow: inset 0 0 0 46px rgba(255,255,255,.12); }
+.cena { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cena .sol { position: absolute; right: 9%; top: 26px; width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, #fff7c9 0 35%, var(--sol) 36% 70%, rgba(255,201,60,0) 71%);
+  box-shadow: 0 0 0 18px rgba(255,201,60,.22), 0 0 0 40px rgba(255,201,60,.12); }
+.cena .nuvem { position: absolute; left: 0; height: 34px; background: #fff; border-radius: 40px; opacity: .92; }
+.cena .nuvem::before, .cena .nuvem::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.cena .nuvem::before { width: 46%; height: 150%; left: 14%; top: -60%; }
+.cena .nuvem::after { width: 34%; height: 120%; left: 50%; top: -40%; }
+.cena .n1 { width: 130px; top: 40px; transform: translateX(38vw); }
+.cena .n2 { width: 90px; top: 110px; transform: translateX(62vw); }
+.cena .n3 { width: 160px; top: 70px; transform: translateX(8vw); opacity: .7; }
+.cena svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 190px; }
+@media (max-width: 760px) {
+  .hero .wrap { padding-bottom: 110px; }
+  .cena .sol { width: 64px; height: 64px; right: 6%; top: 18px; box-shadow: 0 0 0 10px rgba(255,201,60,.22), 0 0 0 22px rgba(255,201,60,.12); }
+  .cena .n3 { display: none; }
+  .cena svg { left: auto; right: 0; width: 1000px; height: 130px; }
+}
+
+/* seções como paradas numeradas da trilha */
+body { counter-reset: parada; }
+section.block h2 { counter-increment: parada; display: flex; align-items: center; gap: .75rem; color: var(--mato2); }
+section.block h2::before { content: counter(parada); flex: none; width: 2.5rem; height: 2.5rem; line-height: 2.5rem; text-align: center; border-radius: 50%;
+  background: var(--cor-parada, var(--terra)); color: #fff; font-size: 1.1rem; border: 3px solid #fff;
+  outline: 3px dashed var(--cor-parada, var(--terra)); outline-offset: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+section.block:nth-of-type(3n+1) { --cor-parada: var(--brasa); }
+section.block:nth-of-type(3n+2) { --cor-parada: var(--mato); }
+section.block:nth-of-type(3n) { --cor-parada: var(--ceu0); }
+
+/* cartões: etiquetas de campo arredondadas; a faixa colorida dos indicadores vai para o alto */
+.card { border: 0; border-radius: 20px; box-shadow: 0 6px 0 rgba(31,107,58,.14), 0 14px 30px rgba(0,0,0,.06); }
+.kpi { padding-top: 1.5rem; background: linear-gradient(180deg, color-mix(in srgb, var(--kc) 13%, #fff), #fff 70%); }
+.kpi::before { right: 0; bottom: auto; width: auto; height: 10px; }
+.kpi .big { color: var(--kc); }
+.kpi-ic { top: 1.1rem; width: 56px; height: 56px; }
+.kpi .lbl { padding-right: 60px; }
+.dia-slide { border-radius: 22px; background: linear-gradient(180deg, #eaf7ff 0, #fff 90px); }
+
+/* abas e datas em pílulas */
+.tabs { background: var(--mato2); border-bottom: 0; }
+.tab { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
+.tab small { color: #d7efe0; }
+.tab[aria-selected="true"] { background: var(--sol); border-color: var(--sol); color: #06302f; }
+.tab[aria-selected="true"] small { color: #06302f; }
+.dchip { border-radius: 999px; border-color: transparent; box-shadow: 0 3px 0 rgba(31,107,58,.2); }
+.dchip[aria-current="true"] { background: var(--mato); border-color: var(--mato); }
+.btn { box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cena .sol { animation: pulsa 4s ease-in-out infinite; }
+  .cena .nuvem { animation: vento linear infinite; }
+  .cena .n1 { animation-duration: 55s; animation-delay: -20s; }
+  .cena .n2 { animation-duration: 75s; animation-delay: -45s; }
+  .cena .n3 { animation-duration: 95s; animation-delay: -10s; }
+  .kpi-ic { animation: pula 2.8s ease-in-out infinite; }
+  .kpi:nth-child(2n) .kpi-ic { animation-delay: -1.4s; }
+  @keyframes pulsa { 50% { transform: scale(1.06); } }
+  @keyframes vento { from { transform: translateX(-200px); } to { transform: translateX(110vw); } }
+  @keyframes pula { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-6px) rotate(-4deg); } 60% { transform: translateY(-2px) rotate(3deg); } }
+}
+@media print {
+  body { background: #fff; }
+  .cena { display: none; }
+  .kpi-ic { animation: none; }
+}
+@media (max-width: 480px) { .kpi-ic { top: .9rem; width: 40px; height: 40px; } .kpi .lbl { padding-right: 44px; } }
